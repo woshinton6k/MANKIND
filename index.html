@@ -609,6 +609,669 @@
     </button>
   </nav>
 
-  <!-- PART_2_REALISTIC_VOICE_AND_CARE_PLACEHOLDER -->
+  <!-- PART_2_REALISTIC_VOICE_AND_CARE_PLACEHOLDER --><script>
+    const STORAGE_KEY = 'mankind_real_baby_v1';
+
+    const UI_TEXT = {
+      en: {
+        back: '← Back',
+        hiBaby: 'Goo... ga... I am so happy to see you!',
+        needMilk: 'I need warm milk!',
+        needWater: 'I am thirsty, I need water!',
+        needFood: 'My tummy wants baby food!',
+        needMassage: 'I need a soft massage!',
+        needPamper: 'I want to be pampered and cuddled!',
+        needLaugh: 'Come make me laugh!',
+        laughReply: 'Hehehe! That tickles so good!',
+        cryPinch: 'Waaah! Ouch, that pinched! Stop!',
+        pamperReply: 'Mmm... so cozy and loved!'
+      },
+      ig: {
+        back: '← Laghachi',
+        hiBaby: 'Goo... ga... Obi dị m ụtọ ịhụ gị!',
+        needMilk: 'Achọrọ m mmiri ara ọkụ!',
+        needWater: 'Akpịrị ịkpọ nkụ na-akpọ m, nye m mmiri!',
+        needFood: 'Afọ na-agụ m, chọrọ m nri nwa!',
+        needMassage: 'Achọrọ m ka e jiri nwayọọ hịa m ahụ!',
+        needPamper: 'Achọrọ m ka e lekọta m ma makụọ m!',
+        needLaugh: 'Mee ka m chịa ọchị!',
+        laughReply: 'Hihihi! Ọ na-akụ m n’akụkụ!',
+        cryPinch: 'Waaah! Ọ na-afụ m ụfụ! Kwụsị!',
+        pamperReply: 'Mmm... obi dị m jụụ!'
+      },
+      yo: {
+        back: '← Padà',
+        hiBaby: 'Goo... ga... Inú mi dùn láti rí ọ!',
+        needMilk: 'Mo fẹ́ wàrà gbígbóná!',
+        needWater: 'Òùngbẹ ń gbẹ mí, fún mi ní omi!',
+        needFood: 'Ebi ń pa mí, mo fẹ́ oúnjẹ ọmọ!',
+        needMassage: 'Mo fẹ́ kí o fi rọ̀rọ̀ fọwọ́ rọ̀ mí!',
+        needPamper: 'Mo fẹ́ kí o tọ́jú mi kí o sì gbá mi mọ́ra!',
+        needLaugh: 'Mú kí n rẹ́rìn-ín!',
+        laughReply: 'Hihihi! Ó ń yọ́ mí lẹ́nu!',
+        cryPinch: 'Waaah! Ó ń dùn mí! Dákun!',
+        pamperReply: 'Mmm... ó dùn mọ́ mi!'
+      },
+      ha: {
+        back: '← Koma Baya',
+        hiBaby: 'Goo... ga... Ina farin cikin ganinka!',
+        needMilk: 'Ina son madara mai ɗumi!',
+        needWater: 'Ina jin ƙishi, ba ni ruwa!',
+        needFood: 'Ina jin yunwa, ina son abincin jariri!',
+        needMassage: 'Ina son a yi mini tausa a hankali!',
+        needPamper: 'Ina son a rarrashe ni a rungume ni!',
+        needLaugh: 'Sa ni dariya!',
+        laughReply: 'Hihihi! Yana yi mini ƙirƙim!',
+        cryPinch: 'Waaah! Yana ciwo! Dakata!',
+        pamperReply: 'Mmm... yana da daɗi!'
+      },
+      es: {
+        back: '← Atrás',
+        hiBaby: '¡Goo... ga... Qué alegría verte!',
+        needMilk: '¡Quiero leche tibia!',
+        needWater: '¡Tengo sed, quiero agua!',
+        needFood: '¡Tengo hambre, quiero comida de bebé!',
+        needMassage: '¡Quiero un masajito suave!',
+        needPamper: '¡Quiero mimos y abrazos!',
+        needLaugh: '¡Hazme reír!',
+        laughReply: '¡Jejeje! ¡Qué cosquillas!',
+        cryPinch: '¡Waaah! ¡Auch, me pellizcaste!',
+        pamperReply: '¡Mmm... qué calentito y querido!'
+      },
+      fr: {
+        back: '← Retour',
+        hiBaby: 'Goo... ga... Content de te voir !',
+        needMilk: 'Je veux du lait chaud !',
+        needWater: 'J’ai soif, je veux de l’eau !',
+        needFood: 'J’ai faim, je veux à manger !',
+        needMassage: 'Je veux un petit massage doux !',
+        needPamper: 'Je veux des câlins et être chouchouté !',
+        needLaugh: 'Fais-moi rire !',
+        laughReply: 'Hihihi ! Ça chatouille !',
+        cryPinch: 'Waaah ! Aïe, ça pince !',
+        pamperReply: 'Mmm... tout doux et rassuré !'
+      }
+    };
+
+    const SHOP_ITEMS = [
+      { id: 'milk', name: 'Warm Milk Bottle', price: 30, icon: '🍼', desc: 'Fills milk & food (+35).' },
+      { id: 'water', name: 'Clean Baby Water', price: 20, icon: '💧', desc: 'Quenches thirst (+40).' },
+      { id: 'food', name: 'Soft Baby Food', price: 45, icon: '🥣', desc: 'Fills tummy (+48) & comfort.' },
+      { id: 'lotion', name: 'Soothing Baby Lotion', price: 35, icon: '🧴', desc: 'Great for soft massages (+30 comfort).' }
+    ];
+
+    const EARN_TASKS = [
+      { id: 'wash', title: 'Fold Baby Blankets', reward: 60, icon: '🧺', desc: 'Quick task to earn coins.' },
+      { id: 'tidy', title: 'Clean the Nursery', reward: 95, icon: '✨', desc: 'Earn extra coins for baby care.' },
+      { id: 'errand', title: 'Fetch Fresh Fruit', reward: 140, icon: '🍎', desc: 'Bigger task for more coins.' }
+    ];
+
+    let state = loadState();
+    let historyStack = ['start'];
+    let currentScreen = 'start';
+    let soundEnabled = true;
+    let holdTimer = null;
+    let didPinch = false;
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          lang: raw.lang || 'en',
+          activePlayer: raw.activePlayer || null,
+          players: raw.players || {}
+        };
+      } catch (_) {
+        return { lang: 'en', activePlayer: null, players: {} };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getPlayer() {
+      return state.activePlayer ? (state.players[state.activePlayer] || null) : null;
+    }
+
+    function getActiveBaby() {
+      const p = getPlayer();
+      if (!p || !p.babies || !p.babies.length) return null;
+      return p.babies.find(b => b.id === p.activeBabyId) || p.babies[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2200);
+    }
+
+    function spawnEmoji(emoji, count = 4) {
+      const layer = document.getElementById('fxLayer');
+      if (!layer) return;
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('span');
+        s.className = 'float-emoji';
+        s.textContent = emoji;
+        s.style.left = (22 + Math.random() * 56) + '%';
+        s.style.bottom = (65 + Math.random() * 55) + 'px';
+        s.style.animationDelay = (i * 0.08) + 's';
+        layer.appendChild(s);
+        setTimeout(() => s.remove(), 1500);
+      }
+    }
+
+    // Soft baby giggle / coo / cry sound helper using Web Audio
+    function playBabySound(kind = 'giggle') {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = playBabySound._ctx || (playBabySound._ctx = new Ctx());
+        if (ctx.state === 'suspended') ctx.resume();
+        const now = ctx.currentTime;
+
+        if (kind === 'cry') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(560, now);
+          osc.frequency.linearRampToValueAtTime(420, now + 0.18);
+          osc.frequency.linearRampToValueAtTime(520, now + 0.35);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.44);
+        } else if (kind === 'giggle') {
+          [0, 0.11, 0.22].forEach((offset, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(740 + idx * 90, now + offset);
+            gain.gain.setValueAtTime(0.11, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.09);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.1);
+          });
+        } else {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (_) {}
+    }
+
+    function pickBabyVoice(voices, voicePref) {
+      if (!voices || !voices.length) return null;
+      const avoidMale = ['david', 'mark', 'guy', 'george', 'daniel', 'arthur', 'male'];
+      const preferSoft = ['samantha', 'victoria', 'zira', 'karen', 'moira', 'fiona', 'aria', 'female'];
+      for (const kw of preferSoft) {
+        const found = voices.find(v => v.name.toLowerCase().includes(kw));
+        if (found) return found;
+      }
+      const nonMale = voices.find(v => !avoidMale.some(m => v.name.toLowerCase().includes(m)));
+      return nonMale || voices[0];
+    }
+
+    function speakBabyText(text, baby) {
+      if (!soundEnabled || !('speechSynthesis' in window) || !text) return;
+      const clean = text.replace(/[^\w\s!?.,']/g, '').trim();
+      if (!clean) return;
+      const utter = new SpeechSynthesisUtterance(clean);
+      const v = pickBabyVoice(window.speechSynthesis.getVoices(), baby?.voiceStyle);
+      if (v) utter.voice = v;
+      const isGirl = (baby?.voiceStyle || '').includes('girl') || (baby?.gender || '').toLowerCase().includes('girl');
+      const age = baby?.ageDays || 1;
+      utter.pitch = age <= 60 ? (isGirl ? 1.9 : 1.75) : (age <= 400 ? (isGirl ? 1.7 : 1.55) : (isGirl ? 1.45 : 1.3));
+      utter.rate = age <= 60 ? 1.08 : 1.0;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakBaby() {
+      const baby = getActiveBaby();
+      if (!baby) return;
+      speakBabyText(baby.lastSpeech, baby);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      playBabySound('tap');
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      const dict = UI_TEXT[lang] || UI_TEXT.en;
+      document.getElementById('backBtn').textContent = dict.back;
+    }
+
+    function openScreen(name, fromBack = false) {
+      playBabySound('tap');
+      if (!fromBack && name !== currentScreen) {
+        historyStack.push(name);
+      }
+      currentScreen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById('screen-' + name);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const nb = document.getElementById('bnav-' + name);
+      if (nb) nb.classList.add('active');
+      document.getElementById('backBtn').disabled = historyStack.length <= 1;
+      renderAll();
+    }
+
+    function goBack() {
+      playBabySound('tap');
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        openScreen(historyStack[historyStack.length - 1], true);
+      } else {
+        openScreen('home', true);
+      }
+    }
+
+    function renderSavedProfiles() {
+      const names = Object.keys(state.players || {});
+      const box = document.getElementById('savedProfilesBox');
+      const list = document.getElementById('savedProfilesList');
+      if (!names.length) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      list.innerHTML = names.map(name => {
+        const p = state.players[name];
+        return `<button type="button" class="btn btn-soft" style="justify-content:space-between;" onclick="selectPlayer('${name.replace(/'/g, "\\'")}')">
+          <span>👤 ${name}</span><span>🪙 ${p.coins}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function selectPlayer(name) {
+      state.activePlayer = name;
+      saveState();
+      openScreen('home');
+    }
+
+    function startPlayer() {
+      const name = (document.getElementById('playerNameInput').value || '').trim() || 'Player';
+      if (!state.players[name]) {
+        state.players[name] = {
+          name,
+          coins: 1500,
+          inventory: { milk: 4, water: 5, food: 3, lotion: 2 },
+          babies: [],
+          activeBabyId: null
+        };
+      }
+      state.activePlayer = name;
+      saveState();
+      playBabySound('giggle');
+      showToast('Welcome, ' + name + '! You have 1,500 coins.');
+      openScreen('home');
+    }
+
+    function getAgeStageLabel(days) {
+      if (days <= 30) return { stage: 'Newborn', desc: 'tiny newborn baby in soft blankets' };
+      if (days <= 180) return { stage: 'Baby', desc: 'chubby smiling baby sitting happily' };
+      if (days <= 700) return { stage: 'Toddler', desc: 'curious toddler smiling brightly' };
+      if (days <= 2200) return { stage: 'Young Child', desc: 'cheerful young child smiling warmly' };
+      return { stage: 'Grown Youth', desc: 'healthy growing youth smiling warmly' };
+    }
+
+    function buildPhotoUrl(baby, mood = 'happy') {
+      const info = getAgeStageLabel(baby.ageDays);
+      const expr = mood === 'crying'
+        ? 'crying with tears on cheeks, sad expression'
+        : mood === 'laughing'
+        ? 'laughing out loud with big joyful smile'
+        : 'sweet gentle smile, looking at camera';
+
+      const prompt = `Ultra realistic candid photograph of a ${info.desc}, ${baby.gender}, ${baby.heritage}, ${baby.skin}, ${baby.hair}, ${baby.eyes}, ${expr}, soft warm natural light, realistic skin pores, real camera photo, 85mm lens, no cartoon, no drawing`;
+      const seed = encodeURIComponent(`${baby.id}_${info.stage}_${mood}`);
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=600&height=720&nologo=true&seed=${seed}`;
+    }
+
+    function setBabyPortraitMood(baby, mood) {
+      const stage = document.getElementById('portraitStage');
+      const img = document.getElementById('babyPhotoImg');
+      if (!stage || !img || !baby) return;
+
+      stage.classList.remove('laughing', 'crying');
+      if (mood === 'laughing') stage.classList.add('laughing');
+      if (mood === 'crying') stage.classList.add('crying');
+
+      const nextSrc = buildPhotoUrl(baby, mood);
+      if (img.dataset.currentSrc !== nextSrc) {
+        img.dataset.currentSrc = nextSrc;
+        img.src = nextSrc;
+      }
+    }
+
+    function giveBirth() {
+      const p = getPlayer();
+      if (!p) { openScreen('start'); return; }
+      if (p.coins < 100) { showToast('Need 100 coins! Go to Earn.'); return; }
+
+      const name = (document.getElementById('babyName').value || '').trim() || 'Little One';
+      p.coins -= 100;
+      const dict = UI_TEXT[state.lang] || UI_TEXT.en;
+
+      const baby = {
+        id: 'baby_' + Date.now(),
+        name,
+        gender: document.getElementById('babyGender').value,
+        heritage: document.getElementById('babyHeritage').value,
+        skin: document.getElementById('babySkin').value,
+        hair: document.getElementById('babyHair').value,
+        eyes: document.getElementById('babyEyes').value,
+        voiceStyle: document.getElementById('babyVoice').value,
+        growSpeed: parseInt(document.getElementById('babyGrowSpeed').value, 10) || 1,
+        ageDays: 1,
+        hunger: 85,
+        water: 85,
+        comfort: 85,
+        happy: 90,
+        mood: 'happy',
+        lastSpeech: dict.hiBaby
+      };
+
+      p.babies.push(baby);
+      p.activeBabyId = baby.id;
+      saveState();
+      playBabySound('giggle');
+      spawnEmoji('💖', 6);
+      showToast(name + ' is born! 🎉');
+      openScreen('home');
+      speakBabyText(baby.lastSpeech, baby);
+    }
+
+    // Touch / Tickle / Pinch interactions directly on the baby's picture
+    function touchBabyPart(part) {
+      const baby = getActiveBaby();
+      if (!baby) return;
+      const dict = UI_TEXT[state.lang] || UI_TEXT.en;
+
+      baby.happy = Math.min(100, baby.happy + 7);
+      if (part === 'tummy') {
+        baby.comfort = Math.min(100, baby.comfort + 10);
+        baby.lastSpeech = dict.laughReply;
+      } else {
+        baby.lastSpeech = dict.laughReply;
+      }
+      baby.mood = 'laughing';
+      playBabySound('giggle');
+      spawnEmoji('😂', 4);
+      saveState();
+      renderAll();
+      speakBabyText(baby.lastSpeech, baby);
+    }
+
+    function startCheekHold() {
+      didPinch = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        didPinch = true;
+        const baby = getActiveBaby();
+        if (!baby) return;
+        const dict = UI_TEXT[state.lang] || UI_TEXT.en;
+        baby.happy = Math.max(0, baby.happy - 14);
+        baby.comfort = Math.max(0, baby.comfort - 10);
+        baby.mood = 'crying';
+        baby.lastSpeech = dict.cryPinch;
+        playBabySound('cry');
+        spawnEmoji('💧', 5);
+        saveState();
+        renderAll();
+        speakBabyText(baby.lastSpeech, baby);
+      }, 480);
+    }
+
+    function endCheekHold() {
+      clearTimeout(holdTimer);
+      if (!didPinch) {
+        touchBabyPart('cheek');
+      }
+    }
+
+    function cancelCheekHold() {
+      clearTimeout(holdTimer);
+    }
+
+    function getPrimaryNeed(baby) {
+      const dict = UI_TEXT[state.lang] || UI_TEXT.en;
+      if (baby.hunger < 45) return { key: 'milk', msg: dict.needMilk, btn: '🍼 Give Milk' };
+      if (baby.water < 45) return { key: 'water', msg: dict.needWater, btn: '💧 Give Water' };
+      if (baby.comfort < 45) return { key: 'massage', msg: dict.needMassage, btn: '💆 Soft Massage' };
+      if (baby.happy < 50) return { key: 'laugh', msg: dict.needLaugh, btn: '😂 Make Laugh' };
+      return { key: 'pamper', msg: dict.needPamper, btn: '🤗 Pamper Baby' };
+    }
+
+    function fulfillCurrentSignal() {
+      const baby = getActiveBaby();
+      if (!baby) return;
+      doCare(getPrimaryNeed(baby).key);
+    }
+
+    function doCare(type) {
+      const p = getPlayer();
+      const baby = getActiveBaby();
+      if (!p || !baby) return;
+      const dict = UI_TEXT[state.lang] || UI_TEXT.en;
+
+      if (type === 'milk') {
+        if ((p.inventory.milk || 0) <= 0) { showToast('No milk left! Buy in Shop.'); openScreen('shop'); return; }
+        p.inventory.milk--;
+        baby.hunger = Math.min(100, baby.hunger + 35);
+        baby.happy = Math.min(100, baby.happy + 8);
+        baby.mood = 'happy';
+        baby.lastSpeech = 'Yum! Warm milk is so good!';
+        spawnEmoji('🍼', 4);
+      } else if (type === 'water') {
+        if ((p.inventory.water || 0) <= 0) { showToast('No water left! Buy in Shop.'); openScreen('shop'); return; }
+        p.inventory.water--;
+        baby.water = Math.min(100, baby.water + 40);
+        baby.happy = Math.min(100, baby.happy + 6);
+        baby.mood = 'happy';
+        baby.lastSpeech = 'Aah, fresh water!';
+        spawnEmoji('💧', 4);
+      } else if (type === 'food') {
+        if ((p.inventory.food || 0) <= 0) { showToast('No baby food left! Buy in Shop.'); openScreen('shop'); return; }
+        p.inventory.food--;
+        baby.hunger = Math.min(100, baby.hunger + 48);
+        baby.comfort = Math.min(100, baby.comfort + 8);
+        baby.mood = 'happy';
+        baby.lastSpeech = 'Mmm, yummy food!';
+        spawnEmoji('🥣', 4);
+      } else if (type === 'massage') {
+        if ((p.inventory.lotion || 0) > 0) p.inventory.lotion--;
+        baby.comfort = Math.min(100, baby.comfort + 30);
+        baby.happy = Math.min(100, baby.happy + 10);
+        baby.mood = 'happy';
+        baby.lastSpeech = dict.pamperReply;
+        spawnEmoji('💆', 4);
+      } else if (type === 'pamper') {
+        baby.comfort = Math.min(100, baby.comfort + 20);
+        baby.happy = Math.min(100, baby.happy + 15);
+        baby.mood = 'happy';
+        baby.lastSpeech = dict.pamperReply;
+        spawnEmoji('💕', 5);
+      } else if (type === 'laugh') {
+        baby.happy = Math.min(100, baby.happy + 22);
+        baby.mood = 'laughing';
+        baby.lastSpeech = dict.laughReply;
+        spawnEmoji('😂', 5);
+      }
+
+      playBabySound(baby.mood === 'laughing' ? 'giggle' : 'coo');
+      saveState();
+      renderAll();
+      speakBabyText(baby.lastSpeech, baby);
+    }
+
+    function sendTalkMessage() {
+      const inp = document.getElementById('talkInput');
+      const text = (inp.value || '').trim();
+      const baby = getActiveBaby();
+      if (!text || !baby) return;
+      inp.value = '';
+      baby.happy = Math.min(100, baby.happy + 6);
+      baby.mood = 'happy';
+      baby.lastSpeech = baby.ageDays <= 45 ? 'Goo... ga... 💖' : 'I love talking with you!';
+      playBabySound('coo');
+      spawnEmoji('💬', 3);
+      saveState();
+      renderAll();
+      speakBabyText(baby.lastSpeech, baby);
+    }
+
+    function buyItem(itemId) {
+      const p = getPlayer();
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!p || !item) return;
+      if (p.coins < item.price) { showToast('Not enough coins! Go to Earn.'); return; }
+      p.coins -= item.price;
+      p.inventory[itemId] = (p.inventory[itemId] || 0) + 1;
+      playBabySound('giggle');
+      showToast('Bought ' + item.name + '!');
+      saveState();
+      renderAll();
+    }
+
+    function doTask(taskId) {
+      const p = getPlayer();
+      const task = EARN_TASKS.find(t => t.id === taskId);
+      if (!p || !task) return;
+      p.coins += task.reward;
+      playBabySound('giggle');
+      showToast('Earned +' + task.reward + ' coins! 🪙');
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSavedProfiles();
+      const p = getPlayer();
+      document.getElementById('coinCount').textContent = p ? p.coins : 1500;
+
+      document.getElementById('shopItemsGrid').innerHTML = SHOP_ITEMS.map(item => `
+        <div class="card" style="padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:17px; font-weight:800;">${item.icon} ${item.name}</div>
+            <div style="font-size:13px; color:var(--muted); margin-top:4px;">${item.desc}</div>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="buyItem('${item.id}')">Buy • 🪙 ${item.price}</button>
+        </div>
+      `).join('');
+
+      document.getElementById('earnTasksGrid').innerHTML = EARN_TASKS.map(task => `
+        <div class="card" style="padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:17px; font-weight:800;">${task.icon} ${task.title}</div>
+            <div style="font-size:13px; color:var(--muted); margin-top:4px;">${task.desc}</div>
+          </div>
+          <button type="button" class="btn btn-teal" onclick="doTask('${task.id}')">Do Task • +🪙 ${task.reward}</button>
+        </div>
+      `).join('');
+
+      if (!p) return;
+
+      document.getElementById('babyPickerRow').innerHTML = p.babies.map(b => {
+        const active = b.id === p.activeBabyId;
+        return `<button type="button" class="btn ${active ? 'btn-gold' : 'btn-soft'}" style="padding:7px 12px; font-size:13px; white-space:nowrap;" onclick="selectBaby('${b.id}')">
+          ${b.name} (Day ${b.ageDays})
+        </button>`;
+      }).join('');
+
+      const baby = getActiveBaby();
+      if (!baby) {
+        document.getElementById('noBabyCard').style.display = 'block';
+        document.getElementById('activeBabyArea').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('noBabyCard').style.display = 'none';
+      document.getElementById('activeBabyArea').style.display = 'grid';
+
+      const stageInfo = getAgeStageLabel(baby.ageDays);
+      document.getElementById('babyTitleLabel').textContent = baby.name;
+      document.getElementById('babyAgeBadge').textContent = `Day ${baby.ageDays} • ${stageInfo.stage}`;
+      document.getElementById('speechBubble').textContent = baby.lastSpeech || 'Goo... ga...';
+
+      const need = getPrimaryNeed(baby);
+      document.getElementById('signalText').textContent = `"${need.msg}"`;
+      document.getElementById('signalActionBtn').textContent = need.btn;
+
+      document.getElementById('valHunger').textContent = Math.round(baby.hunger) + '%';
+      document.getElementById('valWater').textContent = Math.round(baby.water) + '%';
+      document.getElementById('valComfort').textContent = Math.round(baby.comfort) + '%';
+      document.getElementById('valHappy').textContent = Math.round(baby.happy) + '%';
+
+      document.getElementById('barHunger').style.width = Math.max(0, Math.min(100, baby.hunger)) + '%';
+      document.getElementById('barWater').style.width = Math.max(0, Math.min(100, baby.water)) + '%';
+      document.getElementById('barComfort').style.width = Math.max(0, Math.min(100, baby.comfort)) + '%';
+      document.getElementById('barHappy').style.width = Math.max(0, Math.min(100, baby.happy)) + '%';
+
+      document.getElementById('invMilk').textContent = p.inventory.milk || 0;
+      document.getElementById('invWater').textContent = p.inventory.water || 0;
+      document.getElementById('invFood').textContent = p.inventory.food || 0;
+
+      const activeMood = baby.hunger < 25 || baby.water < 25 ? 'crying' : (baby.mood || 'happy');
+      setBabyPortraitMood(baby, activeMood);
+    }
+
+    function selectBaby(id) {
+      const p = getPlayer();
+      if (!p) return;
+      p.activeBabyId = id;
+      saveState();
+      playBabySound('tap');
+      renderAll();
+    }
+
+    // Real-time aging & baby need signals every 3 seconds
+    setInterval(() => {
+      const p = getPlayer();
+      if (!p || !p.babies || !p.babies.length) return;
+      for (const baby of p.babies) {
+        baby.ageDays += (baby.growSpeed || 1);
+        baby.hunger = Math.max(0, baby.hunger - 1.2);
+        baby.water = Math.max(0, baby.water - 1.4);
+        baby.comfort = Math.max(0, baby.comfort - 0.9);
+        baby.happy = Math.max(0, baby.happy - 0.8);
+
+        if (baby.id === p.activeBabyId && (baby.hunger < 45 || baby.water < 45 || baby.comfort < 45)) {
+          const need = getPrimaryNeed(baby);
+          baby.lastSpeech = need.msg;
+        }
+      }
+      saveState();
+      if (currentScreen === 'home') renderAll();
+    }, 3000);
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    applyLanguage(state.lang);
+    document.getElementById('backBtn').disabled = true;
+    renderAll();
+    if (state.activePlayer && state.players[state.activePlayer]) {
+      openScreen('home');
+    }
+  </script>
 </body>
 </html>
