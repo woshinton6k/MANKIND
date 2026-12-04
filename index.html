@@ -646,9 +646,971 @@
       refreshAllUI();
     }
 
-    // PART_2_WOMB_CREATOR_PLACEHOLDER
-    // PART_3_VOICE_CARE_AND_WORK_PLACEHOLDER
-    // PART_4_MARKET_AND_SOCIAL_PLACEHOLDER
+    // ==================== PART 2: SIMULATED WOMB CREATOR CHAMBER ====================
+    const TRAIT_CATALOG = {
+      specialHead: [
+        { label: 'Standard', cost: 0 },
+        { label: 'Dual-Head (Two Heads)', cost: 220 }
+      ],
+      specialBody: [
+        { label: 'Standard', cost: 0 },
+        { label: 'Bow-Leg', cost: 90 },
+        { label: 'K-Leg (Knock-Knee)', cost: 90 },
+        { label: 'Cyber-Bionic Legs', cost: 180 }
+      ],
+      growthPace: [
+        { label: 'Gentle Pace (0.04 cm/day)', rate: 0.04, cost: 0 },
+        { label: 'Natural Pace (0.08 cm/day)', rate: 0.08, cost: 40 },
+        { label: 'Accelerated Pace (0.16 cm/day)', rate: 0.16, cost: 110 }
+      ]
+    };
+
+    const LANGUAGES_LIST = [
+      { name: 'English', code: 'en-US', accents: ['American', 'British', 'West African / Nigerian', 'Australian', 'Caribbean'] },
+      { name: 'Portuguese', code: 'pt-BR', accents: ['Brazilian', 'European / Lisbon', 'Angolan'] },
+      { name: 'French', code: 'fr-FR', accents: ['Parisian', 'West African', 'Canadian'] },
+      { name: 'Spanish', code: 'es-ES', accents: ['Castilian', 'Latin American', 'Mexican'] },
+      { name: 'Arabic', code: 'ar-SA', accents: ['Modern Standard', 'Egyptian', 'Gulf'] },
+      { name: 'Hindi', code: 'hi-IN', accents: ['Standard Indian', 'Mumbai'] },
+      { name: 'Mandarin Chinese', code: 'zh-CN', accents: ['Beijing', 'Taiwanese'] },
+      { name: 'Japanese', code: 'ja-JP', accents: ['Tokyo', 'Kansai'] },
+      { name: 'Swahili', code: 'sw-KE', accents: ['East African Coastal', 'Nairobi'] },
+      { name: 'Igbo', code: 'ig-NG', accents: ['Enugu / Central', 'Onitsha', 'Owerri'] },
+      { name: 'Yoruba', code: 'yo-NG', accents: ['Lagos', 'Ibadan'] },
+      { name: 'Hausa', code: 'ha-NG', accents: ['Kano', 'Kaduna'] }
+    ];
+
+    function renderWombCreator() {
+      const container = document.getElementById('view-creator');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-amber-300">Simulated Womb Chamber</span>
+            <h2 class="font-title text-2xl font-black text-white mt-0.5">SYNTHESIZE A HUMAN</h2>
+          </div>
+          <div class="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-1.5 font-mono text-xs font-bold text-amber-300">
+            Synthesis Cost: ◈ <span id="calcSynthesisCost">100</span>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          <!-- Baby Name -->
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block font-mono text-slate-300 mb-1">1. Name Your Baby *</label>
+            <input id="babyNameInput" type="text" maxlength="26" placeholder="Type the name you want your baby to bear..." class="w-full rounded-xl border border-slate-700 bg-void px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+          </div>
+
+          <!-- Heritage / Race -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Race / Heritage</label>
+            <select id="babyHeritage" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option>African / Sub-Saharan</option>
+              <option>Afro-Caribbean</option>
+              <option>East Asian</option>
+              <option>South Asian</option>
+              <option>Middle Eastern / North African</option>
+              <option>European</option>
+              <option>Hispanic / Latino</option>
+              <option>Indigenous / Pacific Islander</option>
+              <option>Mixed Global Heritage</option>
+            </select>
+          </div>
+
+          <!-- Gender -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Gender</label>
+            <select id="babyGender" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option>Female (Girl)</option>
+              <option>Male (Boy)</option>
+              <option>Non-Binary</option>
+            </select>
+          </div>
+
+          <!-- Behavior / Personality -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Behavior &amp; Temperament</label>
+            <select id="babyPersonality" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option>Gentle &amp; Obedient</option>
+              <option>Curious Explorer</option>
+              <option>Bold &amp; Rebellious</option>
+              <option>Playful &amp; Energetic</option>
+              <option>Calm &amp; Thoughtful</option>
+              <option>Protective &amp; Brave</option>
+            </select>
+          </div>
+
+          <!-- Skin Tone -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Skin Tone</label>
+            <select id="babySkin" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option value="#3b2212">Deep Obsidian Brown</option>
+              <option value="#5c381f">Rich Mahogany</option>
+              <option value="#8d5524" selected>Warm Bronze</option>
+              <option value="#c68642">Golden Caramel</option>
+              <option value="#e0ac69">Warm Olive</option>
+              <option value="#f1c27d">Fair Peach</option>
+              <option value="#ffdbac">Light Porcelain</option>
+            </select>
+          </div>
+
+          <!-- Eye Color -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Eye Color</label>
+            <select id="babyEyes" onchange="updateSynthesisCost()" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option value="#1e1b18">Deep Dark Brown</option>
+              <option value="#5c3a21">Warm Hazel</option>
+              <option value="#0284c7">Ocean Blue</option>
+              <option value="#059669">Emerald Green</option>
+              <option value="#d97706">Amber Gold</option>
+              <option value="#9333ea">Rare Violet (+40 ◈)</option>
+            </select>
+          </div>
+
+          <!-- Hair Style & Color -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Hair Style</label>
+            <select id="babyHairStyle" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option value="short">Classic Taper / Short</option>
+              <option value="afro">Full Natural Afro</option>
+              <option value="braids">Braids / Locs</option>
+              <option value="long">Long Flowing</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Hair Color</label>
+            <select id="babyHairColor" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option value="#0f172a">Jet Black</option>
+              <option value="#451a03">Chestnut Brown</option>
+              <option value="#b45309">Auburn Copper</option>
+              <option value="#eab308">Golden Blonde</option>
+              <option value="#e2e8f0">Silver Platinum</option>
+            </select>
+          </div>
+
+          <!-- Language -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Language</label>
+            <select id="babyLanguage" onchange="syncAccentsDropdown()" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              ${LANGUAGES_LIST.map((l, i) => `<option value="${i}">${l.name}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Accent -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Accent</label>
+            <select id="babyAccent" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white"></select>
+          </div>
+
+          <!-- Voice Tone / Pitch -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Voice Tone &amp; Pitch</label>
+            <select id="babyVoicePitch" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              <option value="1.35">Soft Childlike Soprano</option>
+              <option value="1.15" selected>Warm Bright Tone</option>
+              <option value="0.95">Calm Mid-Range</option>
+              <option value="0.78">Deep Resonant Voice</option>
+            </select>
+          </div>
+
+          <!-- Growth Pace -->
+          <div>
+            <label class="block font-mono text-slate-400 mb-1">Growth Pace</label>
+            <select id="babyGrowthPace" onchange="updateSynthesisCost()" class="w-full rounded-xl border border-slate-700 bg-panel px-3 py-2.5 text-white">
+              ${TRAIT_CATALOG.growthPace.map((g, i) => `<option value="${i}">${g.label} ${g.cost ? `(+${g.cost} ◈)` : '(Free)'}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Special / Custom Traits -->
+          <div>
+            <label class="block font-mono text-fuchsia-300 mb-1">Head Trait (Custom Option)</label>
+            <select id="babySpecialHead" onchange="updateSynthesisCost()" class="w-full rounded-xl border border-fuchsia-500/40 bg-panel px-3 py-2.5 text-white">
+              ${TRAIT_CATALOG.specialHead.map((h, i) => `<option value="${i}">${h.label} ${h.cost ? `(+${h.cost} ◈)` : '(Standard)'}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-mono text-fuchsia-300 mb-1">Leg / Limb Trait (Custom Option)</label>
+            <select id="babySpecialBody" onchange="updateSynthesisCost()" class="w-full rounded-xl border border-fuchsia-500/40 bg-panel px-3 py-2.5 text-white">
+              ${TRAIT_CATALOG.specialBody.map((b, i) => `<option value="${i}">${b.label} ${b.cost ? `(+${b.cost} ◈)` : '(Standard)'}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-void/80 p-3.5 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+          <span>💡 <strong>Womb Rule:</strong> You can modify traits while your child is still young (before adulthood), spending credits per edit.</span>
+          <button type="button" onclick="playClickSfx(); synthesizeNewHuman()" class="rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 px-6 py-3 text-xs sm:text-sm font-black text-slate-950 shadow-lg hover:opacity-95 transition">
+            ✨ Bring Baby to Life
+          </button>
+        </div>
+      `;
+
+      syncAccentsDropdown();
+      updateSynthesisCost();
+    }
+
+    function syncAccentsDropdown() {
+      const idx = parseInt(document.getElementById('babyLanguage')?.value || '0', 10);
+      const langObj = LANGUAGES_LIST[idx] || LANGUAGES_LIST[0];
+      const accSel = document.getElementById('babyAccent');
+      if (accSel) accSel.innerHTML = langObj.accents.map(a => `<option value="${a}">${a}</option>`).join('');
+    }
+
+    function calculateCurrentSynthesisCost() {
+      let base = 100;
+      const gIdx = parseInt(document.getElementById('babyGrowthPace')?.value || '0', 10);
+      const hIdx = parseInt(document.getElementById('babySpecialHead')?.value || '0', 10);
+      const bIdx = parseInt(document.getElementById('babySpecialBody')?.value || '0', 10);
+      const eyeVal = document.getElementById('babyEyes')?.value || '';
+
+      base += (TRAIT_CATALOG.growthPace[gIdx]?.cost || 0);
+      base += (TRAIT_CATALOG.specialHead[hIdx]?.cost || 0);
+      base += (TRAIT_CATALOG.specialBody[bIdx]?.cost || 0);
+      if (eyeVal === '#9333ea') base += 40;
+
+      if (currentUser && currentUser.trait === 'Womb Architect') {
+        base = Math.round(base * 0.9);
+      }
+      return base;
+    }
+
+    function updateSynthesisCost() {
+      const el = document.getElementById('calcSynthesisCost');
+      if (el) el.textContent = calculateCurrentSynthesisCost();
+    }
+
+    function synthesizeNewHuman() {
+      if (!currentUser) return;
+      const childName = document.getElementById('babyNameInput').value.trim();
+      if (!childName) {
+        playAlertSfx();
+        alert('Please type a name for your baby first.');
+        return;
+      }
+
+      const cost = calculateCurrentSynthesisCost();
+      if (currentUser.credits < cost) {
+        playAlertSfx();
+        alert(`Not enough credits! You need ◈ ${cost}, and you currently have ◈ ${currentUser.credits}.`);
+        return;
+      }
+
+      const langIdx = parseInt(document.getElementById('babyLanguage').value || '0', 10);
+      const langObj = LANGUAGES_LIST[langIdx] || LANGUAGES_LIST[0];
+      const gIdx = parseInt(document.getElementById('babyGrowthPace').value || '0', 10);
+      const hIdx = parseInt(document.getElementById('babySpecialHead').value || '0', 10);
+      const bIdx = parseInt(document.getElementById('babySpecialBody').value || '0', 10);
+
+      currentUser.credits -= cost;
+
+      const newPod = {
+        id: 'pod_' + Date.now(),
+        name: childName,
+        heritage: document.getElementById('babyHeritage').value,
+        gender: document.getElementById('babyGender').value,
+        personality: document.getElementById('babyPersonality').value,
+        skinTone: document.getElementById('babySkin').value,
+        eyeColor: document.getElementById('babyEyes').value,
+        hairStyle: document.getElementById('babyHairStyle').value,
+        hairColor: document.getElementById('babyHairColor').value,
+        outfitColor: '#38bdf8',
+        languageName: langObj.name,
+        languageCode: langObj.code,
+        accent: document.getElementById('babyAccent').value,
+        voicePitch: parseFloat(document.getElementById('babyVoicePitch').value || '1.15'),
+        growthRate: TRAIT_CATALOG.growthPace[gIdx].rate,
+        specialHead: TRAIT_CATALOG.specialHead[hIdx].label,
+        specialBody: TRAIT_CATALOG.specialBody[bIdx].label,
+        ageDays: 1,
+        heightCm: 50.0,
+        hunger: 90,
+        hydration: 92,
+        energy: 95,
+        happiness: 92,
+        health: 100,
+        discipline: 75,
+        autonomyEvent: null,
+        lastAutonomyAt: Date.now()
+      };
+
+      currentUser.pods.push(newPod);
+      activePodId = newPod.id;
+      saveAccounts();
+      playSuccessSfx();
+
+      document.getElementById('podSpeechBubble').textContent = `"Hello ${currentUser.name}... I am ${newPod.name}. Thank you for bringing me into Mankind!"`;
+      switchView('nursery');
+      refreshAllUI();
+      speakCurrentPodLine();
+    }
+
+    const _origEnterWorld = enterWorld;
+    enterWorld = function(name) {
+      _origEnterWorld(name);
+      renderWombCreator();
+    };
+    // ==================== PART 3: REAL-TIME AGING, VOICE CHAT, CARE, AUTONOMY & WORK ====================
+    const AUTONOMY_SCENARIOS = [
+      {
+        title: 'Wandered to the Community Plaza',
+        desc: '{name} slipped out of the sanctuary to meet other children in the Plaza without asking first.',
+        risk: 'low'
+      },
+      {
+        title: 'Heated Argument Over a Hover-Toy',
+        desc: '{name} got into a loud dispute with another kid in the courtyard and is about to start a fight!',
+        risk: 'high'
+      },
+      {
+        title: 'Curiosity Experiment Near the Bio-Gate',
+        desc: '{name} is trying to unlock the outer sector gate out of sheer curiosity.',
+        risk: 'medium'
+      },
+      {
+        title: 'Helping a Younger Child',
+        desc: '{name} stepped out on their own to share snacks and comfort a crying newcomer.',
+        risk: 'positive'
+      }
+    ];
+
+    const WORK_JOBS = [
+      { id: 'scan', title: 'Bio-Data Scanner', pay: 65, energyCost: 15, minSkill: 1, desc: 'Verify cellular records in the Womb archive.' },
+      { id: 'courier', title: 'Sanctuary Supply Courier', pay: 110, energyCost: 22, minSkill: 1, desc: 'Deliver nutrient packs across sectors.' },
+      { id: 'engineer', title: 'Womb Systems Technician', pay: 185, energyCost: 30, minSkill: 2, desc: 'Calibrate life-support pods and voice synths.' },
+      { id: 'director', title: 'Mankind Genome Director', pay: 290, energyCost: 38, minSkill: 3, desc: 'Oversee advanced human synthesis protocols.' }
+    ];
+
+    function speakCurrentPodLine() {
+      if (!currentUser) return;
+      const pod = currentUser.pods.find(p => p.id === activePodId);
+      if (!pod || !('speechSynthesis' in window)) return;
+      const rawText = document.getElementById('podSpeechBubble')?.textContent || '';
+      const cleanText = rawText.replace(/^["']|["']$/g, '');
+      if (!cleanText) return;
+
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = pod.languageCode || 'en-US';
+      utter.pitch = pod.voicePitch || 1.15;
+      utter.rate = 0.98;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function generateChildReply(pod, userMsg) {
+      const msg = (userMsg || '').toLowerCase();
+      const stage = getLifeStage(pod.ageDays).label;
+      const bondBoost = currentUser.trait === 'Voice Bonder' ? 8 : 4;
+      pod.happiness = Math.min(100, pod.happiness + bondBoost);
+
+      if (msg.includes('love') || msg.includes('proud') || msg.includes('good')) {
+        return `"I love you too, ${currentUser.name}! Hearing your voice makes me feel safe."`;
+      }
+      if (msg.includes('hungry') || msg.includes('eat') || msg.includes('food')) {
+        return pod.hunger < 60
+          ? `"Yes please! My stomach is rumbling—can we have some food?"`
+          : `"I'm full right now, ${currentUser.name}, thank you for checking on me!"`;
+      }
+      if (msg.includes('stop') || msg.includes('order') || msg.includes('behave') || msg.includes('sorry')) {
+        pod.discipline = Math.min(100, pod.discipline + 10);
+        pod.autonomyEvent = null;
+        return `"Okay ${currentUser.name}, I hear you. I will listen and behave properly."`;
+      }
+      if (msg.includes('who are you') || msg.includes('name')) {
+        return `"I am ${pod.name}, your ${stage.toLowerCase()}! I speak ${pod.languageName} with a ${pod.accent} accent."`;
+      }
+      if (pod.hunger < 35) {
+        return `"${currentUser.name}, I'm getting really hungry... could you feed me soon?"`;
+      }
+      if (pod.hydration < 35) {
+        return `"I'm thirsty, ${currentUser.name}. Please give me some water."`;
+      }
+      const replies = [
+        `"I'm growing every day! Look how tall I am now—${pod.heightCm.toFixed(1)} cm!"`,
+        `"It's so comforting seeing you here in the sanctuary with me, ${currentUser.name}."`,
+        `"What are we going to do today? Can we play or visit the Plaza later?"`,
+        `"I'm learning so much about the world inside Mankind!"`
+      ];
+      return replies[Math.floor(Math.random() * replies.length)];
+    }
+
+    function handleParentMessage(text) {
+      if (!currentUser || !text.trim()) return;
+      const pod = currentUser.pods.find(p => p.id === activePodId);
+      if (!pod) return;
+
+      const reply = generateChildReply(pod, text);
+      document.getElementById('podSpeechBubble').textContent = reply;
+      saveAccounts();
+      refreshAllUI();
+      speakCurrentPodLine();
+    }
+
+    function startVoiceTalk() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        const typed = prompt('Voice microphone not supported on this browser. Type what you want to say to your child:');
+        if (typed) handleParentMessage(typed);
+        return;
+      }
+
+      const btn = document.getElementById('voiceMicBtn');
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      if (btn) btn.textContent = '🔴 Listening...';
+      rec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        if (btn) btn.textContent = '🎙️ Talk to Child';
+        handleParentMessage(spoken);
+      };
+      rec.onerror = () => {
+        if (btn) btn.textContent = '🎙️ Talk to Child';
+        const fallback = prompt('Could not hear microphone clearly. Type your message to your child:');
+        if (fallback) handleParentMessage(fallback);
+      };
+      rec.onend = () => {
+        if (btn) btn.textContent = '🎙️ Talk to Child';
+      };
+      rec.start();
+    }
+
+    function renderCareControls(pod) {
+      const mount = document.getElementById('podCareControlsMount');
+      if (!mount || !pod) return;
+
+      const inv = currentUser.inventory;
+      const isYoung = pod.ageDays < 5500;
+
+      const vitals = [
+        { label: 'Health', val: pod.health, color: 'bg-emerald-400' },
+        { label: 'Nutrition (Food)', val: pod.hunger, color: 'bg-amber-400' },
+        { label: 'Hydration (Water)', val: pod.hydration, color: 'bg-cyan-400' },
+        { label: 'Energy / Rest', val: pod.energy, color: 'bg-indigo-400' },
+        { label: 'Happiness & Bond', val: pod.happiness, color: 'bg-fuchsia-400' },
+        { label: 'Discipline / Order', val: pod.discipline, color: 'bg-yellow-300' }
+      ];
+
+      const autonomyBanner = pod.autonomyEvent ? `
+        <div class="rounded-2xl border border-rose-500/60 bg-rose-950/50 p-4 space-y-2.5 animate-pulse">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] font-bold uppercase text-rose-300">⚠️ Free-Will Alert</span>
+            <span class="font-mono text-[10px] text-rose-200">Parent Action Needed</span>
+          </div>
+          <div class="text-sm font-extrabold text-white">${pod.autonomyEvent.title}</div>
+          <p class="text-xs text-rose-100">${pod.autonomyEvent.desc.replace('{name}', pod.name)}</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="playClickSfx(); resolveAutonomy('order')" class="rounded-xl bg-amber-400 py-2 font-mono text-xs font-black text-slate-950">
+              🛑 Call to Order
+            </button>
+            <button type="button" onclick="playClickSfx(); resolveAutonomy('guide')" class="rounded-xl border border-cyan-400/50 bg-cyan-500/20 py-2 font-mono text-xs font-bold text-cyan-200">
+              💬 Calmly Counsel
+            </button>
+          </div>
+        </div>
+      ` : '';
+
+      mount.innerHTML = `
+        ${autonomyBanner}
+
+        <!-- Direct Text Chat Input -->
+        <div class="flex gap-2">
+          <input id="chatWithChildInput" type="text" placeholder="Say something to ${pod.name}..." onkeydown="if(event.key==='Enter'){handleParentMessage(this.value);this.value='';}" class="flex-1 rounded-xl border border-slate-700 bg-void px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+          <button type="button" onclick="playClickSfx(); const inp=document.getElementById('chatWithChildInput'); handleParentMessage(inp.value); inp.value='';" class="rounded-xl bg-cyan-500 px-4 py-2 font-mono text-xs font-extrabold text-slate-950">
+            Send
+          </button>
+        </div>
+
+        <!-- Live Vitals Bars -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          ${vitals.map(v => `
+            <div class="rounded-xl border border-slate-800 bg-void/80 p-2.5">
+              <div class="flex justify-between font-mono text-[11px] mb-1">
+                <span class="text-slate-400">${v.label}</span>
+                <span class="font-bold text-white">${Math.round(v.val)}%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${v.color} transition-all duration-300" style="width:${Math.max(0, Math.min(100, v.val))}%"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Parenting & Care Actions -->
+        <div>
+          <div class="font-mono text-[11px] uppercase text-slate-400 mb-2">Parenting &amp; Daily Care (Uses Market Stock)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
+            <button type="button" onclick="careAction('formula')" class="rounded-xl border border-amber-400/30 bg-amber-400/10 p-2.5 text-amber-200 hover:bg-amber-400/20">
+              🍼 Feed Formula (${inv.formula || 0})
+            </button>
+            <button type="button" onclick="careAction('meal')" class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-2.5 text-emerald-200 hover:bg-emerald-400/20">
+              🍲 Full Meal (${inv.meal || 0})
+            </button>
+            <button type="button" onclick="careAction('water')" class="rounded-xl border border-cyan-400/30 bg-cyan-400/10 p-2.5 text-cyan-200 hover:bg-cyan-400/20">
+              💧 Give Water (${inv.water || 0})
+            </button>
+            <button type="button" onclick="careAction('play')" class="rounded-xl border border-fuchsia-400/30 bg-fuchsia-400/10 p-2.5 text-fuchsia-200 hover:bg-fuchsia-400/20">
+              🧸 Play &amp; Bond (Free)
+            </button>
+            <button type="button" onclick="careAction('sleep')" class="rounded-xl border border-indigo-400/30 bg-indigo-400/10 p-2.5 text-indigo-200 hover:bg-indigo-400/20">
+              😴 Tuck to Sleep (Free)
+            </button>
+            <button type="button" onclick="careAction('medkit')" class="rounded-xl border border-rose-400/30 bg-rose-400/10 p-2.5 text-rose-200 hover:bg-rose-400/20">
+              🩺 Med-Pack (${inv.medkit || 0})
+            </button>
+          </div>
+        </div>
+
+        <!-- Outfit Switcher & Early-Youth Trait Modifier -->
+        <div class="rounded-2xl border border-slate-800 bg-void/75 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase text-cyan-300 font-bold">Appearance &amp; Youth Trait Modifier</span>
+            <div class="flex gap-1.5">
+              ${['#38bdf8', '#10b981', '#f43f5e', '#eab308', '#a855f7'].map(c => `
+                <button type="button" onclick="changePodOutfit('${c}')" class="h-5 w-5 rounded-full border border-white/40" style="background:${c}" title="Change Outfit Color"></button>
+              `).join('')}
+            </div>
+          </div>
+          ${isYoung ? `
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button type="button" onclick="modifyYouthTrait('head')" class="rounded-xl border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-2 text-fuchsia-200 font-bold hover:bg-fuchsia-500/20">
+                🧬 Edit Head Trait (120 ◈)
+              </button>
+              <button type="button" onclick="modifyYouthTrait('body')" class="rounded-xl border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-2 text-fuchsia-200 font-bold hover:bg-fuchsia-500/20">
+                🦵 Edit Leg Trait (80 ◈)
+              </button>
+            </div>
+          ` : `<p class="text-[11px] text-slate-400">Adult traits are now locked in permanently.</p>`}
+        </div>
+      `;
+    }
+
+    function careAction(type) {
+      if (!currentUser) return;
+      const pod = currentUser.pods.find(p => p.id === activePodId);
+      if (!pod) return;
+      const inv = currentUser.inventory;
+      const happyBonus = currentUser.trait === 'Nurturing Guide' ? 1.15 : 1.0;
+
+      if (type === 'formula') {
+        if ((inv.formula || 0) <= 0) { playAlertSfx(); alert('Out of Baby Formula! Buy more in Market & Social.'); switchView('market'); return; }
+        inv.formula--;
+        pod.hunger = Math.min(100, pod.hunger + 28);
+        pod.hydration = Math.min(100, pod.hydration + 10);
+        document.getElementById('podSpeechBubble').textContent = `"Yum! Warm formula tastes great, ${currentUser.name}!"`;
+      } else if (type === 'meal') {
+        if ((inv.meal || 0) <= 0) { playAlertSfx(); alert('Out of Full Meals! Buy more in Market & Social.'); switchView('market'); return; }
+        inv.meal--;
+        pod.hunger = Math.min(100, pod.hunger + 48);
+        pod.health = Math.min(100, pod.health + 8);
+        document.getElementById('podSpeechBubble').textContent = `"That meal gave me so much energy!"`;
+      } else if (type === 'water') {
+        if ((inv.water || 0) <= 0) { playAlertSfx(); alert('Out of Pure Water! Buy more in Market & Social.'); switchView('market'); return; }
+        inv.water--;
+        pod.hydration = Math.min(100, pod.hydration + 42);
+        document.getElementById('podSpeechBubble').textContent = `"Ahhh, refreshing water! Thank you!"`;
+      } else if (type === 'play') {
+        pod.happiness = Math.min(100, pod.happiness + Math.round(18 * happyBonus));
+        pod.energy = Math.max(0, pod.energy - 8);
+        document.getElementById('podSpeechBubble').textContent = `"Haha! Playing with you is my favorite thing in Mankind!"`;
+      } else if (type === 'sleep') {
+        pod.energy = Math.min(100, pod.energy + 35);
+        pod.health = Math.min(100, pod.health + 5);
+        document.getElementById('podSpeechBubble').textContent = `"Zzz... feeling rested and strong again!"`;
+      } else if (type === 'medkit') {
+        if ((inv.medkit || 0) <= 0) { playAlertSfx(); alert('Out of Med-Packs! Buy one in Market & Social.'); switchView('market'); return; }
+        inv.medkit--;
+        pod.health = Math.min(100, pod.health + 45);
+        document.getElementById('podSpeechBubble').textContent = `"I feel so much healthier now, thank you for healing me!"`;
+      }
+
+      playSuccessSfx();
+      saveAccounts();
+      refreshAllUI();
+    }
+
+    function changePodOutfit(color) {
+      const pod = currentUser?.pods.find(p => p.id === activePodId);
+      if (!pod) return;
+      playClickSfx();
+      pod.outfitColor = color;
+      saveAccounts();
+      refreshAllUI();
+    }
+
+    function modifyYouthTrait(part) {
+      const pod = currentUser?.pods.find(p => p.id === activePodId);
+      if (!pod) return;
+      const cost = part === 'head' ? 120 : 80;
+      if (currentUser.credits < cost) {
+        playAlertSfx();
+        alert(`You need ◈ ${cost} to modify this trait. Visit Work (◈) to earn more!`);
+        return;
+      }
+      if (part === 'head') {
+        pod.specialHead = pod.specialHead === 'Dual-Head (Two Heads)' ? 'Standard' : 'Dual-Head (Two Heads)';
+      } else {
+        const order = ['Standard', 'Bow-Leg', 'K-Leg (Knock-Knee)', 'Cyber-Bionic Legs'];
+        const nextIdx = (order.indexOf(pod.specialBody || 'Standard') + 1) % order.length;
+        pod.specialBody = order[nextIdx];
+      }
+      currentUser.credits -= cost;
+      playSuccessSfx();
+      saveAccounts();
+      refreshAllUI();
+    }
+
+    function resolveAutonomy(mode) {
+      const pod = currentUser?.pods.find(p => p.id === activePodId);
+      if (!pod || !pod.autonomyEvent) return;
+      if (mode === 'order') {
+        pod.discipline = Math.min(100, pod.discipline + 14);
+        document.getElementById('podSpeechBubble').textContent = `"Yes ${currentUser.name}, I'm coming back right now. I'm sorry."`;
+      } else {
+        pod.discipline = Math.min(100, pod.discipline + 8);
+        pod.happiness = Math.min(100, pod.happiness + 10);
+        document.getElementById('podSpeechBubble').textContent = `"Thank you for explaining why that's unsafe, ${currentUser.name}."`;
+      }
+      pod.autonomyEvent = null;
+      playSuccessSfx();
+      saveAccounts();
+      refreshAllUI();
+      speakCurrentPodLine();
+    }
+
+    // ==================== WORK & EARNING CREDITS TERMINAL ====================
+    function renderWorkTerminal() {
+      const box = document.getElementById('view-work');
+      if (!box || !currentUser) return;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase text-amber-300">Mankind Career &amp; Task Sector</span>
+            <h2 class="font-title text-2xl font-black text-white mt-0.5">WORK &amp; EARN CREDITS (◈)</h2>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span class="rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-3 py-1.5 text-cyan-300">Your Energy: <strong>${currentUser.energy}%</strong></span>
+            <span class="rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/10 px-3 py-1.5 text-fuchsia-300">Skill Lv. <strong>${currentUser.skillLevel}</strong></span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-300">
+          Work shifts anytime to earn Bio-Credits (<span class="text-amber-300 font-bold">◈</span>) for food, water, outfits, and Simulated Womb upgrades. Watch your Energy—working when exhausted triggers a Burnout pay cut until you rest!
+        </p>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          ${WORK_JOBS.map(job => {
+            const locked = currentUser.skillLevel < job.minSkill;
+            const bonusPay = currentUser.trait === 'Hard Worker' ? Math.round(job.pay * 1.15) : job.pay;
+            return `
+              <div class="rounded-2xl border border-slate-800 bg-void/85 p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-white text-sm">${job.title}</span>
+                    <span class="font-mono text-xs font-extrabold text-amber-300">+◈ ${bonusPay}</span>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-400">${job.desc}</p>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 font-mono text-[11px]">
+                  <span class="text-slate-400">Energy: -${job.energyCost}% • Req Lv.${job.minSkill}</span>
+                  <button type="button" ${locked ? 'disabled' : ''} onclick="doWorkShift('${job.id}')" class="rounded-xl px-3.5 py-1.5 font-bold ${locked ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}">
+                    ${locked ? 'Locked' : 'Work Shift'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-500/30 bg-indigo-950/30 p-4 text-xs">
+          <span>😴 Feeling tired? Rest in your quarters to restore +45% Energy (costs ◈ 15 for recovery rations).</span>
+          <button type="button" onclick="restCreatorEnergy()" class="rounded-xl bg-indigo-500 px-4 py-2 font-mono font-bold text-white hover:bg-indigo-400">
+            Rest &amp; Recover (+45% Energy)
+          </button>
+        </div>
+      `;
+    }
+
+    function doWorkShift(jobId) {
+      const job = WORK_JOBS.find(j => j.id === jobId);
+      if (!job || !currentUser) return;
+
+      let pay = currentUser.trait === 'Hard Worker' ? Math.round(job.pay * 1.15) : job.pay;
+      if (currentUser.energy < job.energyCost) {
+        pay = Math.round(pay * 0.45); // Burnout penalty
+        playAlertSfx();
+        alert(`Burnout Penalty! You worked while exhausted, earning reduced pay of ◈ ${pay}. Rest soon!`);
+      } else {
+        playSuccessSfx();
+      }
+
+      currentUser.energy = Math.max(0, currentUser.energy - job.energyCost);
+      currentUser.credits += pay;
+      currentUser.shiftsCompleted = (currentUser.shiftsCompleted || 0) + 1;
+      if (currentUser.shiftsCompleted % 4 === 0 && currentUser.skillLevel < 3) {
+        currentUser.skillLevel++;
+      }
+      saveAccounts();
+      refreshAllUI();
+      renderWorkTerminal();
+    }
+
+    function restCreatorEnergy() {
+      if (!currentUser) return;
+      if (currentUser.credits < 15) {
+        playAlertSfx();
+        alert('You need ◈ 15 for recovery rations.');
+        return;
+      }
+      currentUser.credits -= 15;
+      currentUser.energy = Math.min(100, currentUser.energy + 45);
+      playSuccessSfx();
+      saveAccounts();
+      refreshAllUI();
+      renderWorkTerminal();
+    }
+
+    // ==================== REAL-TIME 1 SECOND = 1 DAY LIFE LOOP ====================
+    setInterval(() => {
+      if (!currentUser || simSpeed === 0) return;
+
+      for (let i = currentUser.pods.length - 1; i >= 0; i--) {
+        const pod = currentUser.pods[i];
+        pod.ageDays += simSpeed;
+        pod.heightCm = Math.min(195, pod.heightCm + (pod.growthRate * simSpeed));
+
+        // Gradual daily vital consumption
+        pod.hunger = Math.max(0, pod.hunger - (0.35 * simSpeed));
+        pod.hydration = Math.max(0, pod.hydration - (0.45 * simSpeed));
+        pod.energy = Math.max(0, pod.energy - (0.25 * simSpeed));
+
+        if (pod.hunger < 20 || pod.hydration < 20) {
+          pod.health = Math.max(0, pod.health - (0.75 * simSpeed));
+          pod.happiness = Math.max(0, pod.happiness - (0.5 * simSpeed));
+        } else if (pod.hunger > 60 && pod.hydration > 60 && pod.health < 100) {
+          pod.health = Math.min(100, pod.health + 0.15);
+        }
+
+        // Free-will autonomy trigger roughly every 5 minutes (300,000 ms) once past infancy
+        if (pod.ageDays > 365 && !pod.autonomyEvent && (Date.now() - (pod.lastAutonomyAt || 0) > 300000)) {
+          pod.lastAutonomyAt = Date.now();
+          pod.autonomyEvent = AUTONOMY_SCENARIOS[Math.floor(Math.random() * AUTONOMY_SCENARIOS.length)];
+          if (pod.id === activePodId) playAlertSfx();
+        }
+
+        // Loss / Pod Failure Rule if Health reaches 0
+        if (pod.health <= 0) {
+          playAlertSfx();
+          currentUser.archive.push({ name: pod.name, daysLived: Math.floor(pod.ageDays), date: new Date().toLocaleDateString() });
+          alert(`💔 ${pod.name} did not survive (lived ${Math.floor(pod.ageDays)} days) due to critical health neglect. You can enter the Simulated Womb to start afresh.`);
+          currentUser.pods.splice(i, 1);
+          if (activePodId === pod.id) {
+            activePodId = currentUser.pods[0]?.id || null;
+          }
+        }
+      }
+
+      saveAccounts();
+      refreshAllUI();
+    }, 1000);
+
+    const _prevEnterWorldPart2 = enterWorld;
+    enterWorld = function(name) {
+      _prevEnterWorldPart2(name);
+      renderWorkTerminal();
+    };
+    
+    // ==================== PART 4: NEO-MARKET, SOCIAL PLAZA & MEMORIAL ARCHIVE ====================
+    const MARKET_CATALOG = [
+      { key: 'formula', name: 'Infant Bio-Formula', price: 20, icon: '🍼', desc: '+28% Nutrition, +10% Hydration' },
+      { key: 'meal', name: 'Balanced Growth Meal', price: 35, icon: '🍲', desc: '+48% Nutrition, +8% Health' },
+      { key: 'water', name: 'Purified Electrolyte Water', price: 15, icon: '💧', desc: '+42% Hydration' },
+      { key: 'medkit', name: 'Cellular Med-Pack', price: 55, icon: '🩺', desc: '+45% Emergency Health' },
+      { key: 'toy', name: 'Holo-Learning Toy', price: 45, icon: '🧸', desc: 'Boosts child happiness & curiosity' }
+    ];
+
+    const PLAZA_RESIDENTS = [
+      { name: 'Amara', role: 'Bio-Botanist', trait: 'Warm & Creative', kidName: 'Kofi', kidAge: 'Child' },
+      { name: 'Zain', role: 'Starship Navigator', trait: 'Adventurous & Loyal', kidName: 'Nia', kidAge: 'Teen' },
+      { name: 'Elena', role: 'Sound Architect', trait: 'Gentle & Musical', kidName: 'Leo', kidAge: 'Infant' },
+      { name: 'Tariq', role: 'Cyber-Medics Chief', trait: 'Protective & Calm', kidName: 'Zara', kidAge: 'Child' }
+    ];
+
+    function renderMarketAndSocial() {
+      const box = document.getElementById('view-market');
+      if (!box || !currentUser) return;
+
+      const inv = currentUser.inventory || {};
+      const otherLocalUsers = Object.values(accounts).filter(a => a.name !== currentUser.name);
+
+      box.innerHTML = `
+        <!-- SECTION A: NEO-MARKET -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="font-mono text-xs font-bold uppercase text-emerald-300">Mankind Supply Hub</span>
+              <h2 class="font-title text-2xl font-black text-white mt-0.5">NEO-MARKET</h2>
+            </div>
+            <div class="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 font-mono text-xs font-bold text-amber-300">
+              Balance: ◈ ${currentUser.credits}
+            </div>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            ${MARKET_CATALOG.map(item => `
+              <div class="rounded-2xl border border-slate-800 bg-void/85 p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-base font-extrabold text-white">${item.icon} ${item.name}</span>
+                    <span class="font-mono text-xs font-bold text-slate-400">Owned: ${inv[item.key] || 0}</span>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-400">${item.desc}</p>
+                </div>
+                <button type="button" onclick="buyMarketItem('${item.key}')" class="w-full rounded-xl bg-amber-400 py-2 font-mono text-xs font-black text-slate-950 hover:bg-amber-300 transition">
+                  Buy 1x (◈ ${item.price})
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- SECTION B: COMMUNITY PLAZA & RELATIONSHIPS -->
+        <div class="space-y-4 border-t border-slate-800 pt-5">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase text-fuchsia-300">Shared World &amp; Social Plaza</span>
+            <h3 class="font-title text-xl font-black text-white mt-0.5">MEET PEOPLE &amp; OTHER FAMILIES</h3>
+          </div>
+
+          ${currentUser.partner ? `
+            <div class="rounded-2xl border border-fuchsia-500/40 bg-fuchsia-950/30 p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-mono uppercase text-fuchsia-300 font-bold">💖 Your Partner in Mankind:</span>
+                <span class="ml-1 font-extrabold text-white text-sm">${currentUser.partner.name}</span>
+                <span class="text-slate-300">(${currentUser.partner.role} • ${currentUser.partner.trait})</span>
+              </div>
+              <button type="button" onclick="spendTimeWithPartner()" class="rounded-xl bg-fuchsia-500 px-3.5 py-2 font-mono font-bold text-white hover:bg-fuchsia-400">
+                Date / Hang Out (+Happiness)
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            ${PLAZA_RESIDENTS.map((person, idx) => `
+              <div class="rounded-2xl border border-slate-800 bg-panel/90 p-4 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-white text-sm">${person.name}</span>
+                  <span class="font-mono text-[11px] text-cyan-300">${person.role}</span>
+                </div>
+                <p class="text-slate-400">Trait: ${person.trait} • Child: <strong class="text-slate-200">${person.kidName}</strong> (${person.kidAge})</p>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button type="button" onclick="choosePartner(${idx})" class="rounded-xl border border-fuchsia-400/40 bg-fuchsia-500/15 py-2 font-mono text-[11px] font-bold text-fuchsia-200 hover:bg-fuchsia-500/25">
+                    ❤️ Choose Partner
+                  </button>
+                  <button type="button" onclick="childrenPlaydate('${person.kidName.replace(/'/g, "\\'")}')" class="rounded-xl border border-cyan-400/40 bg-cyan-500/15 py-2 font-mono text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/25">
+                    🤝 Kids Playdate
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+
+            ${otherLocalUsers.map(other => `
+              <div class="rounded-2xl border border-amber-400/35 bg-amber-950/20 p-4 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-amber-300 text-sm">⭐ ${other.name} (Player Profile)</span>
+                  <span class="font-mono text-[11px] text-slate-300">${other.pods.length} Child(ren)</span>
+                </div>
+                <p class="text-slate-300">Trait: ${other.trait}</p>
+                <button type="button" onclick="childrenPlaydate('${(other.pods[0]?.name || other.name + "'s family").replace(/'/g, "\\'")}')" class="w-full rounded-xl bg-amber-400/20 border border-amber-400/40 py-2 font-mono text-[11px] font-bold text-amber-200">
+                  🤝 Let Children Meet &amp; Interact
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- SECTION C: MEMORIAL / LIFESPAN ARCHIVE -->
+        ${currentUser.archive && currentUser.archive.length ? `
+          <div class="space-y-2 border-t border-slate-800 pt-4 text-xs">
+            <div class="font-mono uppercase text-slate-400 font-bold">Mankind Sanctuary Archive</div>
+            <div class="space-y-1.5">
+              ${currentUser.archive.map(entry => `
+                <div class="rounded-xl border border-slate-800 bg-void px-3.5 py-2 flex justify-between text-slate-300">
+                  <span>${entry.name}</span>
+                  <span class="font-mono text-slate-400">Lived ${entry.daysLived} days (${entry.date})</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function buyMarketItem(key) {
+      const item = MARKET_CATALOG.find(i => i.key === key);
+      if (!item || !currentUser) return;
+      if (currentUser.credits < item.price) {
+        playAlertSfx();
+        alert(`Not enough credits! You need ◈ ${item.price}. Visit Work (◈) to earn more.`);
+        return;
+      }
+      currentUser.credits -= item.price;
+      currentUser.inventory[key] = (currentUser.inventory[key] || 0) + 1;
+      if (key === 'toy') {
+        const pod = currentUser.pods.find(p => p.id === activePodId);
+        if (pod) pod.happiness = Math.min(100, pod.happiness + 15);
+      }
+      playSuccessSfx();
+      saveAccounts();
+      refreshAllUI();
+      renderMarketAndSocial();
+    }
+
+    function choosePartner(idx) {
+      const person = PLAZA_RESIDENTS[idx];
+      if (!person || !currentUser) return;
+      currentUser.partner = person;
+      playSuccessSfx();
+      saveAccounts();
+      renderMarketAndSocial();
+      alert(`💖 You and ${person.name} are now partners in Mankind!`);
+    }
+
+    function spendTimeWithPartner() {
+      if (!currentUser || !currentUser.partner) return;
+      currentUser.energy = Math.min(100, currentUser.energy + 15);
+      currentUser.pods.forEach(p => { p.happiness = Math.min(100, p.happiness + 10); });
+      playSuccessSfx();
+      saveAccounts();
+      refreshAllUI();
+      alert(`✨ You spent quality time with ${currentUser.partner.name}! Your energy and your family's happiness increased.`);
+    }
+
+    function childrenPlaydate(peerName) {
+      const pod = currentUser?.pods.find(p => p.id === activePodId);
+      if (!pod) {
+        playAlertSfx();
+        alert('Create a child in the Simulated Womb first so they can join a playdate!');
+        return;
+      }
+      pod.happiness = Math.min(100, pod.happiness + 16);
+      pod.energy = Math.max(0, pod.energy - 6);
+      playSuccessSfx();
+      saveAccounts();
+      document.getElementById('podSpeechBubble').textContent = `"I had so much fun hanging out with ${peerName} at the Plaza!"`;
+      switchView('nursery');
+      refreshAllUI();
+      speakCurrentPodLine();
+    }
+
+    const _prevEnterWorldPart3 = enterWorld;
+    enterWorld = function(name) {
+      _prevEnterWorldPart3(name);
+      renderMarketAndSocial();
+    };
 
     document.addEventListener('DOMContentLoaded', () => {
       renderSavedAccounts();
