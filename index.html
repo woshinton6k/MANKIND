@@ -20,7 +20,6 @@
       --teal: #2dd4bf;
       --pink: #f472b6;
       --green: #4ade80;
-      --red: #fb7185;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -54,7 +53,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(20, 28, 51, 0.92);
+      background: rgba(20, 28, 51, 0.94);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 10px 12px;
@@ -78,18 +77,18 @@
       font-weight: 800;
       font-size: 14px;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
 
-    .btn:active { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:active { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-back {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 8px 12px;
@@ -99,7 +98,7 @@
     .btn-gold {
       background: linear-gradient(135deg, #fde047, #f59e0b);
       color: #111827;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
     }
 
     .btn-teal {
@@ -126,6 +125,7 @@
       padding: 7px 12px;
       font-weight: 800;
       font-size: 14px;
+      cursor: pointer;
     }
 
     .screen { display: none; margin-top: 14px; animation: fadeIn 0.22s ease; }
@@ -150,7 +150,7 @@
       gap: 14px;
     }
     @media (min-width: 760px) {
-      .grid-2 { grid-template-columns: 1.05fr 0.95fr; }
+      .grid-2 { grid-template-columns: 1.08fr 0.92fr; }
     }
 
     .field-grid {
@@ -187,15 +187,15 @@
       border-color: transparent;
     }
 
-    /* Animated Scene & Baby */
+    /* Animated Room & Park Scene */
     .room-stage {
       position: relative;
       border-radius: 22px;
-      padding: 18px 14px 20px;
-      background: linear-gradient(180deg, #1e2f5c 0%, #16203d 62%, #242d49 62%, #1a2138 100%);
+      padding: 16px 12px 18px;
+      background: linear-gradient(180deg, #213469 0%, #162140 62%, #293556 62%, #1a223b 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       overflow: hidden;
-      min-height: 310px;
+      min-height: 335px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -204,33 +204,33 @@
 
     .room-stage.park-mode {
       background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 58%, #4ade80 58%, #16a34a 100%);
-      color: #0f172a;
     }
 
     .speech-bubble {
       background: #ffffff;
       color: #0f172a;
       border-radius: 18px;
-      padding: 10px 15px;
+      padding: 9px 15px;
       font-weight: 800;
       font-size: 14px;
       max-width: 92%;
       text-align: center;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
       position: relative;
-      z-index: 3;
+      z-index: 4;
     }
 
     .baby-wrap {
       position: relative;
-      z-index: 2;
-      margin: 8px 0;
+      z-index: 3;
+      margin: 4px 0;
       animation: gentleFloat 2.8s ease-in-out infinite;
       cursor: pointer;
+      transition: transform 0.35s ease;
     }
 
     .baby-wrap.happy-jump {
-      animation: happyHop 0.55s ease 2;
+      animation: happyHop 0.5s ease 2;
     }
 
     @keyframes gentleFloat {
@@ -240,7 +240,7 @@
 
     @keyframes happyHop {
       0%, 100% { transform: translateY(0) scale(1); }
-      45% { transform: translateY(-18px) scale(1.05); }
+      45% { transform: translateY(-20px) scale(1.06); }
     }
 
     @keyframes blinkEyes {
@@ -251,7 +251,50 @@
     .eye-lid {
       transform-box: fill-box;
       transform-origin: center;
-      animation: blinkEyes 4.2s infinite;
+      animation: blinkEyes 4s infinite;
+    }
+
+    /* Floating Hearts / Bubbles */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .float-emoji {
+      position: absolute;
+      font-size: 24px;
+      animation: floatUpFade 1.4s ease-out forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-85px) scale(1.3); }
+    }
+
+    .bubble-btn {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(56,189,248,0.45));
+      border: 2px solid rgba(255,255,255,0.85);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      cursor: pointer;
+      z-index: 6;
+      pointer-events: auto;
+      animation: bubbleRise 3.5s linear forwards;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    @keyframes bubbleRise {
+      0% { bottom: 10px; opacity: 0.95; }
+      100% { bottom: 290px; opacity: 0; }
     }
 
     .meter-list {
@@ -300,7 +343,7 @@
       border: 1px solid rgba(251, 113, 133, 0.5);
       color: #fecdd3;
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       margin-bottom: 12px;
       font-size: 14px;
       font-weight: 700;
@@ -385,23 +428,23 @@
     <section id="screen-start" class="screen active">
       <div class="card" style="text-align: center; padding: 24px 18px;">
         <div style="font-size: 46px;">👶✨</div>
-        <h1 style="margin: 8px 0 6px; font-size: 30px;">Welcome to MANKIND</h1>
-        <p style="margin: 0 auto 18px; max-width: 460px; color: var(--muted); font-size: 15px;">
+        <h1 id="tWelcome" style="margin: 8px 0 6px; font-size: 30px;">Welcome to MANKIND</h1>
+        <p id="tSubtitle" style="margin: 0 auto 18px; max-width: 460px; color: var(--muted); font-size: 15px;">
           Create your baby, give birth, feed and play as they grow up, visit the shop, and earn coins.
         </p>
 
         <div id="savedProfilesBox" style="display: none; margin-bottom: 18px; text-align: left;">
-          <label>Saved Players</label>
+          <label id="tSavedLabel">Saved Players</label>
           <div id="savedProfilesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
 
         <div class="field-grid" style="text-align: left; margin-bottom: 16px;">
           <div>
-            <label for="playerNameInput">Your Name</label>
+            <label for="playerNameInput" id="tYourName">Your Name</label>
             <input id="playerNameInput" type="text" maxlength="20" placeholder="Type your name" />
           </div>
           <div>
-            <label for="appLangSelect">Language</label>
+            <label for="appLangSelect" id="tLangLabel">Language</label>
             <select id="appLangSelect" onchange="applyLanguage(this.value)">
               <option value="en">English</option>
               <option value="ig">Igbo</option>
@@ -413,7 +456,7 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-gold" style="width: 100%; padding: 13px; font-size: 16px;" onclick="startPlayer()">
+        <button type="button" id="tStartBtn" class="btn btn-gold" style="width: 100%; padding: 13px; font-size: 16px;" onclick="startPlayer()">
           Start Game (250 Coins) →
         </button>
       </div>
@@ -422,8 +465,8 @@
     <!-- SCREEN 2: CREATE & GIVE BIRTH -->
     <section id="screen-birth" class="screen">
       <div class="card">
-        <h2 style="margin: 0 0 4px; font-size: 24px;">Create & Give Birth</h2>
-        <p style="margin: 0 0 16px; color: var(--muted); font-size: 14px;">
+        <h2 id="tBirthTitle" style="margin: 0 0 4px; font-size: 24px;">Create & Give Birth</h2>
+        <p id="tBirthDesc" style="margin: 0 0 16px; color: var(--muted); font-size: 14px;">
           Pick how your baby looks and talks now. Once born, your baby keeps their look and grows bigger over time.
         </p>
 
@@ -492,7 +535,7 @@
         </div>
 
         <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-gold" style="flex: 1; padding: 13px; font-size: 16px;" onclick="giveBirth()">
+          <button type="button" id="tGiveBirthBtn" class="btn btn-gold" style="flex: 1; padding: 13px; font-size: 16px;" onclick="giveBirth()">
             🍼 Give Birth (Cost: 50 Coins)
           </button>
         </div>
@@ -527,57 +570,61 @@
           </div>
 
           <div id="roomStage" class="room-stage">
+            <div id="fxLayer" class="fx-layer"></div>
             <div id="speechBubble" class="speech-bubble">Goo... ga... 😊</div>
 
             <div id="babyWrap" class="baby-wrap" onclick="petBaby()">
-              <!-- Cute Animated Baby / Kid SVG (Locked traits at birth, scales as age increases) -->
-              <svg id="babySvg" width="165" height="190" viewBox="0 0 165 190" aria-label="Animated child">
+              <!-- Cute Animated Baby / Kid SVG (Locked traits at birth, matures cleanly as age increases) -->
+              <svg id="babySvg" width="175" height="200" viewBox="0 0 175 200" aria-label="Animated child">
                 <!-- Shadow -->
-                <ellipse cx="82.5" cy="178" rx="38" ry="8" fill="rgba(0,0,0,0.28)" />
+                <ellipse cx="87.5" cy="186" rx="40" ry="8" fill="rgba(0,0,0,0.28)" />
                 <!-- Legs -->
                 <g id="babyLegs">
-                  <rect id="legLeft" x="62" y="132" width="16" height="36" rx="8" fill="#b57644" />
-                  <rect id="legRight" x="87" y="132" width="16" height="36" rx="8" fill="#b57644" />
-                  <ellipse cx="70" cy="169" rx="11" ry="6" fill="#ffffff" />
-                  <ellipse cx="95" cy="169" rx="11" ry="6" fill="#ffffff" />
+                  <rect id="legLeft" x="66" y="138" width="16" height="38" rx="8" fill="#b57644" />
+                  <rect id="legRight" x="93" y="138" width="16" height="38" rx="8" fill="#b57644" />
+                  <ellipse cx="74" cy="177" rx="11" ry="6" fill="#ffffff" />
+                  <ellipse cx="101" cy="177" rx="11" ry="6" fill="#ffffff" />
                 </g>
                 <!-- Body / Outfit -->
-                <rect id="babyTorso" x="52" y="96" width="61" height="44" rx="20" fill="#38bdf8" />
+                <rect id="babyTorso" x="56" y="98" width="63" height="46" rx="20" fill="#38bdf8" />
+                <!-- Baby Bib / Diaper Accent (hides as child grows older) -->
+                <path id="babyBib" d="M 72 100 Q 87.5 118 103 100 Z" fill="#ffffff" opacity="0.9" />
                 <!-- Arms -->
-                <rect id="armLeft" x="34" y="102" width="18" height="28" rx="9" fill="#b57644" />
-                <rect id="armRight" x="113" y="102" width="18" height="28" rx="9" fill="#b57644" />
+                <rect id="armLeft" x="37" y="104" width="18" height="29" rx="9" fill="#b57644" />
+                <rect id="armRight" x="120" y="104" width="18" height="29" rx="9" fill="#b57644" />
                 <!-- Head -->
-                <circle id="babyHead" cx="82.5" cy="64" r="36" fill="#b57644" />
+                <circle id="babyHead" cx="87.5" cy="64" r="37" fill="#b57644" />
                 <!-- Cheeks -->
-                <circle cx="58" cy="72" r="6" fill="rgba(244, 114, 182, 0.35)" />
-                <circle cx="107" cy="72" r="6" fill="rgba(244, 114, 182, 0.35)" />
+                <circle cx="62" cy="72" r="6.5" fill="rgba(244, 114, 182, 0.38)" />
+                <circle cx="113" cy="72" r="6.5" fill="rgba(244, 114, 182, 0.38)" />
                 <!-- Eyes -->
                 <g class="eye-lid">
-                  <circle cx="68" cy="62" r="5.5" fill="#0f172a" />
-                  <circle cx="66.5" cy="60" r="2" fill="#ffffff" />
+                  <circle cx="72" cy="62" r="5.5" fill="#0f172a" />
+                  <circle cx="70.5" cy="60" r="2" fill="#ffffff" />
                 </g>
                 <g class="eye-lid">
-                  <circle cx="97" cy="62" r="5.5" fill="#0f172a" />
-                  <circle cx="95.5" cy="60" r="2" fill="#ffffff" />
+                  <circle cx="103" cy="62" r="5.5" fill="#0f172a" />
+                  <circle cx="101.5" cy="60" r="2" fill="#ffffff" />
                 </g>
                 <!-- Smile -->
-                <path id="babyMouth" d="M 73 75 Q 82.5 84 92 75" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round" />
+                <path id="babyMouth" d="M 78 75 Q 87.5 85 97 75" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round" />
                 <!-- Hair -->
                 <g id="babyHair" fill="#18181b">
-                  <path d="M 78 28 Q 82 12 92 18 Q 87 24 85 29 Z" />
+                  <path d="M 83 27 Q 87 11 97 17 Q 92 23 90 28 Z" />
                 </g>
               </svg>
             </div>
 
-            <div style="display: flex; gap: 8px; width: 100%; justify-content: center; z-index: 3;">
-              <button type="button" class="btn btn-teal" style="padding: 8px 12px; font-size: 13px;" onclick="speakBaby()">🔊 Listen</button>
-              <button type="button" class="btn btn-pink" style="padding: 8px 12px; font-size: 13px;" onclick="sayHiToBaby()">💬 Say Hi</button>
+            <div style="display: flex; gap: 6px; width: 100%; justify-content: center; flex-wrap: wrap; z-index: 4;">
+              <button type="button" class="btn btn-teal" style="padding: 7px 11px; font-size: 13px;" onclick="speakBaby()">🔊 <span id="tListenBtn">Listen</span></button>
+              <button type="button" class="btn btn-pink" style="padding: 7px 11px; font-size: 13px;" onclick="sayHiToBaby()">💬 <span id="tSayHiBtn">Say Hi</span></button>
+              <button type="button" class="btn btn-gold" style="padding: 7px 11px; font-size: 13px;" onclick="spawnBubbles()">🎈 <span id="tBubblesBtn">Pop Bubbles</span></button>
             </div>
           </div>
 
           <div style="display: flex; gap: 8px; margin-top: 10px;">
             <input id="talkInput" type="text" placeholder="Say something nice to your baby..." onkeydown="if(event.key==='Enter'){sendTalkMessage();}" />
-            <button type="button" class="btn btn-pink" onclick="sendTalkMessage()">Send</button>
+            <button type="button" id="tSendBtn" class="btn btn-pink" onclick="sendTalkMessage()">Send</button>
           </div>
         </div>
 
@@ -588,31 +635,31 @@
             <button type="button" class="btn btn-gold" style="padding: 6px 10px; font-size: 12px;" onclick="quickCare()">Help Now</button>
           </div>
 
-          <h3 style="margin: 0 0 10px; font-size: 19px;">How Is Your Baby Doing?</h3>
+          <h3 id="tCareHeading" style="margin: 0 0 10px; font-size: 19px;">How Is Your Baby Doing?</h3>
           <div class="meter-list">
             <div class="meter-box">
-              <div class="meter-head"><span>🥛 Fullness</span><span id="valHunger">100%</span></div>
+              <div class="meter-head"><span>🥛 <span id="tFullness">Fullness</span></span><span id="valHunger">100%</span></div>
               <div class="meter-track"><div id="barHunger" class="meter-fill" style="width:100%; background:#facc15;"></div></div>
             </div>
             <div class="meter-box">
-              <div class="meter-head"><span>😊 Happy</span><span id="valHappy">100%</span></div>
+              <div class="meter-head"><span>😊 <span id="tHappy">Happy</span></span><span id="valHappy">100%</span></div>
               <div class="meter-track"><div id="barHappy" class="meter-fill" style="width:100%; background:#f472b6;"></div></div>
             </div>
             <div class="meter-box">
-              <div class="meter-head"><span>⚡ Energy</span><span id="valEnergy">100%</span></div>
+              <div class="meter-head"><span>⚡ <span id="tEnergy">Energy</span></span><span id="valEnergy">100%</span></div>
               <div class="meter-track"><div id="barEnergy" class="meter-fill" style="width:100%; background:#38bdf8;"></div></div>
             </div>
             <div class="meter-box">
-              <div class="meter-head"><span>❤️ Health</span><span id="valHealth">100%</span></div>
+              <div class="meter-head"><span>❤️ <span id="tHealth">Health</span></span><span id="valHealth">100%</span></div>
               <div class="meter-track"><div id="barHealth" class="meter-fill" style="width:100%; background:#4ade80;"></div></div>
             </div>
           </div>
 
           <div class="action-grid">
-            <button type="button" class="btn btn-gold" onclick="doCare('milk')">🍼 Give Milk (<span id="invMilk">3</span>)</button>
-            <button type="button" class="btn btn-gold" onclick="doCare('food')">🥣 Baby Food (<span id="invFood">2</span>)</button>
-            <button type="button" class="btn btn-teal" onclick="doCare('play')">🧸 Play Together</button>
-            <button type="button" class="btn btn-soft" onclick="doCare('nap')">😴 Nap Time</button>
+            <button type="button" class="btn btn-gold" onclick="doCare('milk')">🍼 <span id="tMilkBtn">Give Milk</span> (<span id="invMilk">3</span>)</button>
+            <button type="button" class="btn btn-gold" onclick="doCare('food')">🥣 <span id="tFoodBtn">Baby Food</span> (<span id="invFood">2</span>)</button>
+            <button type="button" class="btn btn-teal" onclick="doCare('play')">🧸 <span id="tPlayBtn">Play Together</span></button>
+            <button type="button" class="btn btn-soft" onclick="doCare('nap')">😴 <span id="tNapBtn">Nap Time</span></button>
           </div>
         </div>
       </div>
@@ -621,8 +668,8 @@
     <!-- SCREEN 4: BABY SHOP -->
     <section id="screen-shop" class="screen">
       <div class="card">
-        <h2 style="margin: 0 0 4px; font-size: 24px;">Baby Shop</h2>
-        <p style="margin: 0 0 16px; color: var(--muted); font-size: 14px;">
+        <h2 id="tShopTitle" style="margin: 0 0 4px; font-size: 24px;">Baby Shop</h2>
+        <p id="tShopDesc" style="margin: 0 0 16px; color: var(--muted); font-size: 14px;">
           Buy milk, baby food, toys, or new outfits for your little one.
         </p>
         <div id="shopItemsGrid" class="field-grid"></div>
@@ -632,8 +679,8 @@
     <!-- SCREEN 5: EARN COINS -->
     <section id="screen-earn" class="screen">
       <div class="card">
-        <h2 style="margin: 0 0 4px; font-size: 24px;">Earn Coins</h2>
-        <p style="margin: 0 0 16px; color: var(--muted); font-size: 14px;">
+        <h2 id="tEarnTitle" style="margin: 0 0 4px; font-size: 24px;">Earn Coins</h2>
+        <p id="tEarnDesc" style="margin: 0 0 16px; color: var(--muted); font-size: 14px;">
           Do simple tasks to earn coins for food and baby things.
         </p>
         <div id="earnTasksGrid" class="field-grid"></div>
@@ -644,16 +691,16 @@
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button type="button" id="bnav-home" class="nav-btn active" onclick="openScreen('home')">
-      <span>🏠</span><span>Baby</span>
+      <span>🏠</span><span id="tNavHome">Baby</span>
     </button>
     <button type="button" id="bnav-birth" class="nav-btn" onclick="openScreen('birth')">
-      <span>🍼</span><span>Birth</span>
+      <span>🍼</span><span id="tNavBirth">Birth</span>
     </button>
     <button type="button" id="bnav-shop" class="nav-btn" onclick="openScreen('shop')">
-      <span>🛍️</span><span>Shop</span>
+      <span>🛍️</span><span id="tNavShop">Shop</span>
     </button>
     <button type="button" id="bnav-earn" class="nav-btn" onclick="openScreen('earn')">
-      <span>🪙</span><span>Earn</span>
+      <span>🪙</span><span id="tNavEarn">Earn</span>
     </button>
   </nav>
 
@@ -664,6 +711,34 @@
         back: '← Back',
         welcome: 'Welcome to MANKIND',
         subtitle: 'Create your baby, give birth, feed and play as they grow up, visit the shop, and earn coins.',
+        savedLabel: 'Saved Players',
+        yourName: 'Your Name',
+        langLabel: 'Language',
+        startBtn: 'Start Game (250 Coins) →',
+        birthTitle: 'Create & Give Birth',
+        birthDesc: 'Pick how your baby looks and talks now. Once born, your baby keeps their look and grows bigger over time.',
+        giveBirthBtn: '🍼 Give Birth (Cost: 50 Coins)',
+        listenBtn: 'Listen',
+        sayHiBtn: 'Say Hi',
+        bubblesBtn: 'Pop Bubbles',
+        sendBtn: 'Send',
+        careHeading: 'How Is Your Baby Doing?',
+        fullness: 'Fullness',
+        happy: 'Happy',
+        energy: 'Energy',
+        health: 'Health',
+        milkBtn: 'Give Milk',
+        foodBtn: 'Baby Food',
+        playBtn: 'Play Together',
+        napBtn: 'Nap Time',
+        shopTitle: 'Baby Shop',
+        shopDesc: 'Buy milk, baby food, toys, or new outfits for your little one.',
+        earnTitle: 'Earn Coins',
+        earnDesc: 'Do simple tasks to earn coins for food and baby things.',
+        navHome: 'Baby',
+        navBirth: 'Birth',
+        navShop: 'Shop',
+        navEarn: 'Earn',
         hiBaby: 'Hi sweetie! I love being with you! 💕',
         hungry: 'Waa... my tummy wants milk! 🍼',
         happyPlay: 'Wheee! That was so much fun! 🎉',
@@ -673,6 +748,34 @@
         back: '← Laghachi',
         welcome: 'Nnọọ na MANKIND',
         subtitle: 'Mepụta nwa gị, mụọ nwa, nye ya nri ma gwuo egwu ka ọ na-etolite, gaa ụlọ ahịa ma nweta mkpụrụ ego.',
+        savedLabel: 'Ndị E Chekwara',
+        yourName: 'Aha Gị',
+        langLabel: 'Asụsụ',
+        startBtn: 'Malite Egwuregwu (250 Ego) →',
+        birthTitle: 'Mepụta & Mụọ Nwa',
+        birthDesc: 'Họrọ ka nwa gị ga-adị ugbu a. Ozugbo a mụrụ ya, ọ ga-ejide ọdịdị ya ma na-etolite.',
+        giveBirthBtn: '🍼 Mụọ Nwa (Ego 50)',
+        listenBtn: 'Gee Ntị',
+        sayHiBtn: 'Kele Nwa',
+        bubblesBtn: 'Gbawaa Afụfụ',
+        sendBtn: 'Zipụ',
+        careHeading: 'Kedu Ka Nwa Gị Dị?',
+        fullness: 'Afọ Ojuju',
+        happy: 'Obi Ụtọ',
+        energy: 'Ike',
+        health: 'Ahụike',
+        milkBtn: 'Nye Mmiri Ara',
+        foodBtn: 'Nri Nwa',
+        playBtn: 'Gwuo Egwu',
+        napBtn: 'Rahu Ụra',
+        shopTitle: 'Ụlọ Ahịa Nwa',
+        shopDesc: 'Zụta mmiri ara, nri nwa, ihe egwuregwu, ma ọ bụ uwe ọhụrụ.',
+        earnTitle: 'Kpata Ego',
+        earnDesc: 'Rụọ obere ọrụ iji nweta mkpụrụ ego.',
+        navHome: 'Nwa',
+        navBirth: 'Ọmụmụ',
+        navShop: 'Ahịa',
+        navEarn: 'Ego',
         hiBaby: 'Nnọọ! Obi dị m ụtọ iso gị nọrọ! 💕',
         hungry: 'Afo na-agụ m... chọrọ m mmiri ara! 🍼',
         happyPlay: 'Ehee! Egwuregwu a dị ụtọ nke ukwuu! 🎉',
@@ -682,6 +785,34 @@
         back: '← Padà',
         welcome: 'Káàbọ̀ sí MANKIND',
         subtitle: 'Ṣẹ̀dá ọmọ rẹ, bí i, fún un lóúnjẹ kí o sì máa bá a ṣeré bí ó ṣe ń dàgbà, lọ sí ilé ìtajà kí o sì gba owó ẹyọ.',
+        savedLabel: 'Àwọn Olùṣeré',
+        yourName: 'Orúkọ Rẹ',
+        langLabel: 'Èdè',
+        startBtn: 'Bẹ̀rẹ̀ Eré (250 Owó) →',
+        birthTitle: 'Ṣẹ̀dá & Bí Ọmọ',
+        birthDesc: 'Yan bí ọmọ rẹ ṣe rí báyìí. Tí a bá ti bí i, yóò máa dàgbà sí i.',
+        giveBirthBtn: '🍼 Bí Ọmọ (Owó 50)',
+        listenBtn: 'Gbọ́',
+        sayHiBtn: 'Kí Ọmọ',
+        bubblesBtn: 'Fọ́ Ìfọ́',
+        sendBtn: 'Fi Ránṣẹ́',
+        careHeading: 'Báwo Ni Ọmọ Rẹ Ṣe Wà?',
+        fullness: 'Ìkún Ikùn',
+        happy: 'Ayọ̀',
+        energy: 'Agbára',
+        health: 'Ìlera',
+        milkBtn: 'Fún ní Wàrà',
+        foodBtn: 'Oúnjẹ Ọmọ',
+        playBtn: 'Ṣeré',
+        napBtn: 'Sùn Díẹ̀',
+        shopTitle: 'Ilé Ìtajà Ọmọ',
+        shopDesc: 'Ra wàrà, oúnjẹ ọmọ, ohun ìṣeré, tàbí aṣọ tuntun.',
+        earnTitle: 'Gba Owó',
+        earnDesc: 'Ṣe iṣẹ́ kékeré láti gba owó ẹyọ.',
+        navHome: 'Ọmọ',
+        navBirth: 'Ìbí',
+        navShop: 'Ọjà',
+        navEarn: 'Owó',
         hiBaby: 'Báwo ni! Inú mi dùn láti wà pẹ̀lú rẹ! 💕',
         hungry: 'Ebi ń pa mí... mo fẹ́ wàrà! 🍼',
         happyPlay: 'Yee! Eré yẹn dùn púpọ̀! 🎉',
@@ -691,6 +822,34 @@
         back: '← Koma Baya',
         welcome: 'Barka da zuwa MANKIND',
         subtitle: 'Ƙirƙiri jaririnka, haihu, ba shi abinci ku yi wasa yayin da yake girma, je shago kuma sami tsabar kuɗi.',
+        savedLabel: 'Players da aka Ajiye',
+        yourName: 'Sunanka',
+        langLabel: 'Harshe',
+        startBtn: 'Fara Wasa (250 Kuɗi) →',
+        birthTitle: 'Ƙirƙiri & Haihu',
+        birthDesc: 'Zaɓi yadda jaririnka zai kasance yanzu. Da zarar an haife shi zai ci gaba da girma.',
+        giveBirthBtn: '🍼 Haihu (Kuɗi 50)',
+        listenBtn: 'Saurara',
+        sayHiBtn: 'Gaishe',
+        bubblesBtn: 'Fasa Kumfa',
+        sendBtn: 'Aika',
+        careHeading: 'Yaya Jaririnka Yake?',
+        fullness: 'Ƙoshi',
+        happy: 'Farin Ciki',
+        energy: 'Ƙarfi',
+        health: 'Lafiya',
+        milkBtn: 'Ba da Madara',
+        foodBtn: 'Abincin Jariri',
+        playBtn: 'Yi Wasa',
+        napBtn: 'Barci',
+        shopTitle: 'Shagon Jariri',
+        shopDesc: 'Sayi madara, abincin jariri, kayan wasa, ko sababbin kaya.',
+        earnTitle: 'Sami Kuɗi',
+        earnDesc: 'Yi ƙananan ayyuka don samun kuɗi.',
+        navHome: 'Jariri',
+        navBirth: 'Haihuwa',
+        navShop: 'Shago',
+        navEarn: 'Kuɗi',
         hiBaby: 'Sannu! Ina farin ciki kasancewa da kai! 💕',
         hungry: 'Ina jin yunwa... ina son madara! 🍼',
         happyPlay: 'Woohoo! Wasan ya yi daɗi sosai! 🎉',
@@ -700,6 +859,34 @@
         back: '← Atrás',
         welcome: 'Bienvenido a MANKIND',
         subtitle: 'Crea a tu bebé, haz que nazca, aliméntalo y juega mientras crece, ve a la tienda y gana monedas.',
+        savedLabel: 'Jugadores Guardados',
+        yourName: 'Tu Nombre',
+        langLabel: 'Idioma',
+        startBtn: 'Empezar Juego (250 Monedas) →',
+        birthTitle: 'Crear y Dar a Luz',
+        birthDesc: 'Elige cómo se ve tu bebé ahora. Al nacer, mantendrá su aspecto y crecerá con el tiempo.',
+        giveBirthBtn: '🍼 Dar a Luz (50 Monedas)',
+        listenBtn: 'Escuchar',
+        sayHiBtn: 'Saludar',
+        bubblesBtn: 'Burbujas',
+        sendBtn: 'Enviar',
+        careHeading: '¿Cómo Está Tu Bebé?',
+        fullness: 'Comida',
+        happy: 'Feliz',
+        energy: 'Energía',
+        health: 'Salud',
+        milkBtn: 'Dar Leche',
+        foodBtn: 'Comida Bebé',
+        playBtn: 'Jugar Juntos',
+        napBtn: 'Siesta',
+        shopTitle: 'Tienda del Bebé',
+        shopDesc: 'Compra leche, comida, juguetes o ropa nueva.',
+        earnTitle: 'Ganar Monedas',
+        earnDesc: 'Haz tareas sencillas para ganar monedas.',
+        navHome: 'Bebé',
+        navBirth: 'Nacer',
+        navShop: 'Tienda',
+        navEarn: 'Ganar',
         hiBaby: '¡Hola! ¡Me encanta estar contigo! 💕',
         hungry: '¡Tengo hambrecita, quiero leche! 🍼',
         happyPlay: '¡Qué divertido jugar contigo! 🎉',
@@ -709,6 +896,34 @@
         back: '← Retour',
         welcome: 'Bienvenue dans MANKIND',
         subtitle: 'Crée ton bébé, donne naissance, nourris-le et joue avec lui en grandissant, va à la boutique et gagne des pièces.',
+        savedLabel: 'Joueurs Sauvegardés',
+        yourName: 'Ton Prénom',
+        langLabel: 'Langue',
+        startBtn: 'Jouer (250 Pièces) →',
+        birthTitle: 'Créer et Donner Naissance',
+        birthDesc: 'Choisis l’apparence de ton bébé maintenant. Une fois né, il grandira naturellement.',
+        giveBirthBtn: '🍼 Donner Naissance (50 Pièces)',
+        listenBtn: 'Écouter',
+        sayHiBtn: 'Dire Coucou',
+        bubblesBtn: 'Bulles',
+        sendBtn: 'Envoyer',
+        careHeading: 'Comment Va Ton Bébé ?',
+        fullness: 'Faim',
+        happy: 'Joie',
+        energy: 'Énergie',
+        health: 'Santé',
+        milkBtn: 'Donner Lait',
+        foodBtn: 'Repas Bébé',
+        playBtn: 'Jouer',
+        napBtn: 'Sieste',
+        shopTitle: 'Boutique Bébé',
+        shopDesc: 'Achète du lait, des repas, des jouets ou une tenue.',
+        earnTitle: 'Gagner des Pièces',
+        earnDesc: 'Fais des tâches simples pour gagner des pièces.',
+        navHome: 'Bébé',
+        navBirth: 'Naître',
+        navShop: 'Boutique',
+        navEarn: 'Gagner',
         hiBaby: 'Coucou ! J’adore être avec toi ! 💕',
         hungry: 'J’ai un petit creux, je veux du lait ! 🍼',
         happyPlay: 'Trop bien ce jeu ensemble ! 🎉',
@@ -771,6 +986,53 @@
       showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2200);
     }
 
+    function spawnFloatingEmoji(emoji, count = 4) {
+      const layer = document.getElementById('fxLayer');
+      if (!layer) return;
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'float-emoji';
+        span.textContent = emoji;
+        span.style.left = (25 + Math.random() * 50) + '%';
+        span.style.bottom = (70 + Math.random() * 40) + 'px';
+        span.style.animationDelay = (i * 0.1) + 's';
+        layer.appendChild(span);
+        setTimeout(() => span.remove(), 1600);
+      }
+    }
+
+    function spawnBubbles() {
+      const baby = getActiveBaby();
+      if (!baby) return;
+      playChime('happy');
+      baby.lastSpeech = 'Pop the bubbles! 🎈';
+      renderAll();
+
+      const layer = document.getElementById('fxLayer');
+      if (!layer) return;
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'bubble-btn';
+          b.textContent = '🫧';
+          b.style.left = (12 + Math.random() * 72) + '%';
+          b.onclick = () => {
+            b.remove();
+            playChime('pop');
+            const p = getPlayer();
+            if (p) p.coins += 5;
+            baby.happy = Math.min(100, baby.happy + 4);
+            spawnFloatingEmoji('✨', 2);
+            saveState();
+            renderAll();
+          };
+          layer.appendChild(b);
+          setTimeout(() => b.remove(), 3600);
+        }, i * 320);
+      }
+    }
+
     function playChime(type = 'tap') {
       if (!soundEnabled) return;
       try {
@@ -779,12 +1041,15 @@
         if (ctx.state === 'suspended') ctx.resume();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = type === 'happy' ? 'triangle' : 'sine';
+        osc.type = type === 'happy' || type === 'pop' ? 'triangle' : 'sine';
         const now = ctx.currentTime;
         if (type === 'happy') {
           osc.frequency.setValueAtTime(523, now);
           osc.frequency.setValueAtTime(659, now + 0.08);
           osc.frequency.setValueAtTime(784, now + 0.16);
+        } else if (type === 'pop') {
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1250, now + 0.09);
         } else {
           osc.frequency.setValueAtTime(620, now);
         }
@@ -807,9 +1072,43 @@
       state.lang = lang;
       saveState();
       const dict = UI_TEXT[lang] || UI_TEXT.en;
-      document.getElementById('backBtn').textContent = dict.back;
-      document.querySelector('#screen-start h1').textContent = dict.welcome;
-      document.querySelector('#screen-start p').textContent = dict.subtitle;
+      const map = {
+        backBtn: 'back',
+        tWelcome: 'welcome',
+        tSubtitle: 'subtitle',
+        tSavedLabel: 'savedLabel',
+        tYourName: 'yourName',
+        tLangLabel: 'langLabel',
+        tStartBtn: 'startBtn',
+        tBirthTitle: 'birthTitle',
+        tBirthDesc: 'birthDesc',
+        tGiveBirthBtn: 'giveBirthBtn',
+        tListenBtn: 'listenBtn',
+        tSayHiBtn: 'sayHiBtn',
+        tBubblesBtn: 'bubblesBtn',
+        tSendBtn: 'sendBtn',
+        tCareHeading: 'careHeading',
+        tFullness: 'fullness',
+        tHappy: 'happy',
+        tEnergy: 'energy',
+        tHealth: 'health',
+        tMilkBtn: 'milkBtn',
+        tFoodBtn: 'foodBtn',
+        tPlayBtn: 'playBtn',
+        tNapBtn: 'napBtn',
+        tShopTitle: 'shopTitle',
+        tShopDesc: 'shopDesc',
+        tEarnTitle: 'earnTitle',
+        tEarnDesc: 'earnDesc',
+        tNavHome: 'navHome',
+        tNavBirth: 'navBirth',
+        tNavShop: 'navShop',
+        tNavEarn: 'navEarn'
+      };
+      Object.entries(map).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el && dict[key]) el.textContent = dict[key];
+      });
     }
 
     function openScreen(screenName, fromBack = false) {
@@ -922,15 +1221,16 @@
       playChime('happy');
       showToast(name + ' is born! 🎉');
       openScreen('home');
+      spawnFloatingEmoji('💖', 6);
       speakBabyText(baby.lastSpeech, baby);
     }
 
     function getStageInfo(days) {
-      if (days <= 30) return { label: 'Baby', scale: 0.85, pitch: 1.65 };
-      if (days <= 180) return { label: 'Crawler', scale: 0.96, pitch: 1.5 };
-      if (days <= 600) return { label: 'Little Kid', scale: 1.08, pitch: 1.32 };
-      if (days <= 1200) return { label: 'Big Kid', scale: 1.18, pitch: 1.15 };
-      return { label: 'Grown Up', scale: 1.25, pitch: 1.0 };
+      if (days <= 30) return { label: 'Baby', scale: 0.84, pitch: 1.75, showBib: true };
+      if (days <= 180) return { label: 'Crawler', scale: 0.94, pitch: 1.6, showBib: true };
+      if (days <= 600) return { label: 'Little Kid', scale: 1.06, pitch: 1.4, showBib: false };
+      if (days <= 1200) return { label: 'Big Kid', scale: 1.15, pitch: 1.22, showBib: false };
+      return { label: 'Grown Up', scale: 1.22, pitch: 1.08, showBib: false };
     }
 
     function renderBabySvg(baby) {
@@ -941,22 +1241,23 @@
       document.getElementById('legLeft').setAttribute('fill', baby.skin);
       document.getElementById('legRight').setAttribute('fill', baby.skin);
       document.getElementById('babyTorso').setAttribute('fill', baby.clothes);
+      document.getElementById('babyBib').style.display = stage.showBib ? 'block' : 'none';
 
       const hairGroup = document.getElementById('babyHair');
       hairGroup.setAttribute('fill', baby.hairColor);
       if (baby.hairStyle === 'curly') {
-        hairGroup.innerHTML = '<circle cx="60" cy="34" r="10"/><circle cx="82" cy="28" r="11"/><circle cx="104" cy="34" r="10"/>';
+        hairGroup.innerHTML = '<circle cx="64" cy="34" r="10"/><circle cx="87.5" cy="27" r="11"/><circle cx="111" cy="34" r="10"/>';
       } else if (baby.hairStyle === 'puffs') {
-        hairGroup.innerHTML = '<circle cx="48" cy="38" r="11"/><circle cx="117" cy="38" r="11"/>';
+        hairGroup.innerHTML = '<circle cx="52" cy="38" r="11"/><circle cx="123" cy="38" r="11"/>';
       } else {
-        hairGroup.innerHTML = '<path d="M 78 28 Q 82 12 92 18 Q 87 24 85 29 Z"/>';
+        hairGroup.innerHTML = '<path d="M 83 27 Q 87 11 97 17 Q 92 23 90 28 Z" />';
       }
 
       const mouth = document.getElementById('babyMouth');
       if (baby.hunger < 30 || baby.health < 35) {
-        mouth.setAttribute('d', 'M 74 82 Q 82.5 74 91 82');
+        mouth.setAttribute('d', 'M 79 82 Q 87.5 74 96 82');
       } else {
-        mouth.setAttribute('d', 'M 73 75 Q 82.5 84 92 75');
+        mouth.setAttribute('d', 'M 78 75 Q 87.5 85 97 75');
       }
 
       const wrap = document.getElementById('babyWrap');
@@ -988,6 +1289,7 @@
       wrap.classList.remove('happy-jump');
       void wrap.offsetWidth;
       wrap.classList.add('happy-jump');
+      spawnFloatingEmoji('💕', 4);
       playChime('happy');
       saveState();
       renderAll();
@@ -999,6 +1301,7 @@
       const dict = UI_TEXT[state.lang] || UI_TEXT.en;
       baby.happy = Math.min(100, baby.happy + 5);
       baby.lastSpeech = dict.hiBaby;
+      spawnFloatingEmoji('💖', 4);
       playChime('happy');
       saveState();
       renderAll();
@@ -1012,6 +1315,7 @@
       if (!text || !baby) return;
       inp.value = '';
       baby.happy = Math.min(100, baby.happy + 4);
+      spawnFloatingEmoji('💬', 3);
 
       if (baby.ageDays <= 45) {
         baby.lastSpeech = baby.hunger < 40 ? 'Waa... milk? 🍼' : 'Goo... coo... 💖';
@@ -1027,14 +1331,26 @@
       speakBabyText(baby.lastSpeech, baby);
     }
 
+    function pickGentleVoice(voices) {
+      if (!voices || !voices.length) return null;
+      const preferredNames = ['female', 'samantha', 'victoria', 'karen', 'zira', 'google uk english female', 'google us english'];
+      for (const kw of preferredNames) {
+        const match = voices.find(v => v.name.toLowerCase().includes(kw));
+        if (match) return match;
+      }
+      return voices[0];
+    }
+
     function speakBabyText(text, baby) {
       if (!soundEnabled || !('speechSynthesis' in window) || !text) return;
       const clean = text.replace(/[^\w\s!?.,']/g, '').trim();
       if (!clean) return;
       const stage = getStageInfo(baby ? baby.ageDays : 1);
       const utter = new SpeechSynthesisUtterance(clean);
+      const gentleVoice = pickGentleVoice(window.speechSynthesis.getVoices());
+      if (gentleVoice) utter.voice = gentleVoice;
       utter.pitch = stage.pitch;
-      utter.rate = baby && baby.ageDays <= 60 ? 1.05 : 0.98;
+      utter.rate = baby && baby.ageDays <= 60 ? 1.08 : 1.0;
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utter);
     }
@@ -1057,20 +1373,24 @@
         baby.hunger = Math.min(100, baby.hunger + 35);
         baby.health = Math.min(100, baby.health + 5);
         baby.lastSpeech = 'Yum! Warm milk! 🍼';
+        spawnFloatingEmoji('🍼', 4);
       } else if (action === 'food') {
         if ((p.inventory.food || 0) <= 0) { showToast('No baby food left! Visit Shop.'); openScreen('shop'); return; }
         p.inventory.food--;
         baby.hunger = Math.min(100, baby.hunger + 50);
         baby.health = Math.min(100, baby.health + 10);
         baby.lastSpeech = 'So yummy! Thank you! 🥣';
+        spawnFloatingEmoji('⭐', 4);
       } else if (action === 'play') {
         baby.happy = Math.min(100, baby.happy + 18);
         baby.energy = Math.max(0, baby.energy - 10);
         baby.lastSpeech = dict.happyPlay;
+        spawnFloatingEmoji('🎉', 5);
       } else if (action === 'nap') {
         baby.energy = Math.min(100, baby.energy + 35);
         baby.health = Math.min(100, baby.health + 6);
         baby.lastSpeech = dict.napDone;
+        spawnFloatingEmoji('💤', 4);
       }
 
       playChime('happy');
@@ -1234,6 +1554,12 @@
       saveState();
       if (currentScreen === 'home') renderAll();
     }, 2000);
+
+    // Preload browser speech voices
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
 
     // Init
     document.getElementById('appLangSelect').value = state.lang;
