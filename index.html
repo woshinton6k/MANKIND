@@ -1,1 +1,605 @@
 
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MANKIND — Simulated Womb &amp; Human Life Simulation</title>
+  <meta name="description" content="Step into Mankind: customize your own avatar, shape and name a human inside a simulated womb, talk by voice, and raise them as they grow." />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#050811',
+            panel: '#0c1324',
+            card: '#121c35',
+            gold: '#fbbf24',
+            neon: '#22d3ee',
+            bio: '#10b981',
+            pulse: '#e879f9'
+          },
+          fontFamily: {
+            title: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      color: #e2e8f0;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .title-glow {
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 35%, #38bdf8 75%, #e879f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 22px rgba(251, 191, 36, 0.32));
+    }
+    .glass {
+      background: linear-gradient(180deg, rgba(18, 28, 53, 0.94) 0%, rgba(12, 19, 36, 0.98) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 20px 45px -18px rgba(0, 0, 0, 0.88);
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1) translateY(0px); }
+      50% { transform: scaleY(1.018) translateY(-1.5px); }
+    }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    @keyframes floatAura {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+    .human-breathe { transform-origin: bottom center; animation: breathe 3.4s ease-in-out infinite; }
+    .human-blink { transform-origin: center; animation: blinkEyes 4.6s infinite; }
+    .aura-pulse { animation: floatAura 4s ease-in-out infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col pb-20 md:pb-6 selection:bg-amber-400/30 selection:text-amber-200">
+
+  <!-- ==================== SPLASH / REGISTRATION & USER AVATAR SETUP ==================== -->
+  <div id="authScreen" class="fixed inset-0 z-50 overflow-y-auto bg-void/95 backdrop-blur-md p-4 flex items-start sm:items-center justify-center">
+    <div class="glass max-w-lg w-full rounded-3xl p-6 sm:p-8 border-amber-400/30 space-y-5 my-auto">
+      <div class="text-center">
+        <div class="font-mono text-[11px] uppercase tracking-[0.28em] text-cyan-300">Simulated Womb Life Simulation</div>
+        <h1 class="font-title title-glow mt-1 text-4xl sm:text-5xl font-black tracking-wider">
+          MANKIND
+        </h1>
+        <p class="mt-2 text-xs sm:text-sm text-slate-300">
+          Step into the Simulated Womb: design your own avatar, start with <span class="font-bold text-amber-300">1,000 Credits (◈)</span>, and bring a living human into your world.
+        </p>
+      </div>
+
+      <!-- Existing Profiles -->
+      <div id="savedAccountsBox" class="hidden space-y-2">
+        <div class="font-mono text-[11px] uppercase text-slate-400">Continue Existing Save</div>
+        <div id="savedAccountsList" class="space-y-2 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <!-- New Profile Registration + Personal Avatar Builder -->
+      <div class="space-y-3.5 border-t border-slate-800 pt-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase text-amber-300 font-bold">New Profile (+1,000 ◈)</span>
+          <button type="button" onclick="playClickSfx(); toggleMusic()" id="splashMusicBtn" class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] text-cyan-300">
+            🎵 Theme Music: OFF
+          </button>
+        </div>
+
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          <input id="regNameInput" type="text" maxlength="22" placeholder="Your Name" class="w-full rounded-xl border border-slate-700 bg-void px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+          <input id="regPinInput" type="password" maxlength="6" inputmode="numeric" placeholder="4-Digit PIN (e.g. 1234)" class="w-full rounded-xl border border-slate-700 bg-void px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+        </div>
+
+        <!-- Personal Avatar & Trait Selectors -->
+        <div class="rounded-2xl border border-slate-800 bg-void/80 p-3.5 space-y-3">
+          <div class="font-mono text-[11px] uppercase text-slate-400">Customize Your Appearance (So Your Child Sees You)</div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Your Gender</label>
+              <select id="userGender" class="w-full rounded-lg border border-slate-700 bg-panel px-2.5 py-2 text-white">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-Binary">Non-Binary</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Your Signature Trait</label>
+              <select id="userTrait" class="w-full rounded-lg border border-slate-700 bg-panel px-2.5 py-2 text-white">
+                <option value="Nurturing Guide">Nurturing Guide (+10% Happiness)</option>
+                <option value="Womb Architect">Womb Architect (-10% Synthesis Cost)</option>
+                <option value="Hard Worker">Hard Worker (+15% Shift Pay)</option>
+                <option value="Voice Bonder">Voice Bonder (Faster Speech Bond)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Your Skin Tone</label>
+              <select id="userSkin" class="w-full rounded-lg border border-slate-700 bg-panel px-2.5 py-2 text-white">
+                <option value="#4a2c18">Deep Espresso</option>
+                <option value="#6f4326" selected>Rich Umber</option>
+                <option value="#8d5524">Warm Bronze</option>
+                <option value="#c68642">Golden Honey</option>
+                <option value="#e0ac69">Warm Olive</option>
+                <option value="#f1c27d">Fair Peach</option>
+                <option value="#ffdbac">Porcelain</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Your Outfit Color</label>
+              <select id="userOutfit" class="w-full rounded-lg border border-slate-700 bg-panel px-2.5 py-2 text-white">
+                <option value="#0ea5e9">Cyber Cyan</option>
+                <option value="#10b981">Bio Emerald</option>
+                <option value="#eab308">Sovereign Gold</option>
+                <option value="#a855f7">Royal Violet</option>
+                <option value="#f43f5e">Crimson Pulse</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="registerUser()" class="w-full rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-cyan-400 py-3.5 text-sm font-black tracking-wide text-slate-950 shadow-lg hover:opacity-95 transition">
+          ENTER MANKIND (1,000 ◈) →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP GAME HUD ==================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-void/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="font-title title-glow text-lg sm:text-xl font-black tracking-wider">MANKIND</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <div class="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-1 font-mono text-xs sm:text-sm font-extrabold text-amber-300">
+          ◈ <span id="hudCredits">1000</span>
+        </div>
+        <button id="musicToggleBtn" type="button" onclick="playClickSfx(); toggleMusic()" class="rounded-xl border border-fuchsia-500/40 bg-fuchsia-500/10 px-2.5 py-1 font-mono text-[11px] font-bold text-fuchsia-300">
+          🎵 OFF
+        </button>
+        <button id="simSpeedBtn" type="button" onclick="playClickSfx(); toggleSimSpeed()" class="rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] font-bold text-cyan-300">
+          1x DAY/S
+        </button>
+        <button type="button" onclick="playClickSfx(); logoutUser()" class="rounded-xl border border-slate-700 bg-panel px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:text-white">
+          Profile
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORLD VIEWPORT ==================== -->
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 space-y-5">
+
+    <!-- Active Created Humans Switcher -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div id="podTabsContainer" class="flex items-center gap-2"></div>
+      <button type="button" onclick="playClickSfx(); switchView('creator')" class="shrink-0 rounded-xl border border-dashed border-amber-400/50 bg-amber-400/10 px-3.5 py-2 font-mono text-xs font-bold text-amber-300 hover:bg-amber-400/20 transition">
+        + New Simulated Womb
+      </button>
+    </div>
+
+    <!-- VIEW 1: SANCTUARY (YOU + YOUR CREATED HUMAN FACE-TO-FACE) -->
+    <section id="view-nursery" class="space-y-5">
+      <div id="emptyNurseryCard" class="glass rounded-3xl p-8 text-center space-y-4">
+        <div class="font-title title-glow text-2xl font-black">SIMULATED WOMB READY</div>
+        <p class="mx-auto max-w-md text-xs sm:text-sm text-slate-300">
+          You have <span class="text-amber-300 font-bold">1,000 ◈</span> ready. Open the Simulated Womb chamber to name your child and choose every trait, voice, accent, language, and growth pace.
+        </p>
+        <button type="button" onclick="playClickSfx(); switchView('creator')" class="rounded-2xl bg-gradient-to-r from-amber-400 to-cyan-400 px-6 py-3 text-xs sm:text-sm font-black text-slate-950">
+          Open Simulated Womb →
+        </button>
+      </div>
+
+      <!-- Dual Avatar Interactive World -->
+      <div id="activePodStage" class="hidden grid gap-5 lg:grid-cols-12 items-start">
+        <!-- Left: Sanctuary Room (You + Child Side-by-Side) -->
+        <div class="lg:col-span-5 glass rounded-3xl p-5 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between font-mono text-[11px]">
+            <span id="podStageBadge" class="rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-0.5 text-cyan-300 font-bold">NEWBORN • DAY 1</span>
+            <span id="podHeightBadge" class="text-amber-300 font-bold">50.0 cm</span>
+          </div>
+
+          <!-- Dual-Character SVG Stage -->
+          <div id="dualHabitatCanvas" class="my-3 h-64 w-full rounded-2xl bg-gradient-to-b from-slate-950 via-[#0b152b] to-slate-950 border border-slate-800/90 flex items-center justify-center relative overflow-hidden">
+          </div>
+
+          <div class="w-full text-center">
+            <h2 id="podNameDisplay" class="text-xl font-extrabold text-white">-</h2>
+            <p id="podTraitsDisplay" class="mt-0.5 font-mono text-[11px] text-slate-400">-</p>
+          </div>
+
+          <!-- Two-Way Voice & Speech Box -->
+          <div class="mt-3 w-full rounded-2xl border border-slate-800 bg-void/90 p-3 space-y-2.5">
+            <p id="podSpeechBubble" class="text-xs italic text-cyan-200 text-center">"Hello... I am awake inside Mankind."</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="playClickSfx(); speakCurrentPodLine()" class="rounded-xl bg-cyan-500/20 border border-cyan-400/40 py-2 font-mono text-[11px] font-bold text-cyan-300 hover:bg-cyan-500/30">
+                🔊 Hear Voice
+              </button>
+              <button id="voiceMicBtn" type="button" onclick="playClickSfx(); startVoiceTalk()" class="rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 py-2 font-mono text-[11px] font-bold text-fuchsia-300 hover:bg-fuchsia-500/30">
+                🎙️ Talk to Child
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Vitals, Care & Youth Trait Modifier (Populated in Part 3) -->
+        <div id="podCareControlsMount" class="lg:col-span-7 glass rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="font-mono text-xs text-slate-400">Care &amp; Modification Deck ready for Part 3...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SIMULATED WOMB CHAMBER (Populated in Part 2) -->
+    <section id="view-creator" class="hidden glass rounded-3xl p-5 sm:p-7 space-y-5"></section>
+
+    <!-- VIEW 3: WORK & TASKS TERMINAL (Populated in Part 3) -->
+    <section id="view-work" class="hidden glass rounded-3xl p-5 sm:p-7 space-y-5"></section>
+
+    <!-- VIEW 4: NEO-MARKET & SOCIAL WORLD (Populated in Part 4) -->
+    <section id="view-market" class="hidden glass rounded-3xl p-5 sm:p-7 space-y-5"></section>
+
+  </main>
+
+  <!-- MOBILE APP BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-800 bg-void/95 backdrop-blur-md md:static md:mx-auto md:mt-6 md:max-w-5xl md:rounded-2xl md:border">
+    <div class="grid grid-cols-4 text-center font-mono text-[11px] font-bold">
+      <button type="button" onclick="playClickSfx(); switchView('nursery')" id="nav-nursery" class="py-3 text-amber-300 flex flex-col items-center gap-1">
+        <span>🏠</span><span>Sanctuary</span>
+      </button>
+      <button type="button" onclick="playClickSfx(); switchView('creator')" id="nav-creator" class="py-3 text-slate-400 hover:text-white flex flex-col items-center gap-1">
+        <span>🧬</span><span>Womb</span>
+      </button>
+      <button type="button" onclick="playClickSfx(); switchView('work')" id="nav-work" class="py-3 text-slate-400 hover:text-white flex flex-col items-center gap-1">
+        <span>💼</span><span>Work (◈)</span>
+      </button>
+      <button type="button" onclick="playClickSfx(); switchView('market')" id="nav-market" class="py-3 text-slate-400 hover:text-white flex flex-col items-center gap-1">
+        <span>🛒</span><span>Market &amp; Social</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ==================== MELODIOUS WEB AUDIO MUSIC & SFX ENGINE ====================
+    let audioCtx = null;
+    let musicOn = false;
+    let musicTimer = null;
+    let noteStep = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration = 0.25, type = 'sine', gainVal = 0.08, delay = 0) {
+      try {
+        ensureAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + delay + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+      } catch (_) {}
+    }
+
+    function playClickSfx() {
+      playTone(660, 0.09, 'triangle', 0.07, 0);
+      playTone(990, 0.12, 'sine', 0.05, 0.04);
+    }
+
+    function playSuccessSfx() {
+      playTone(523.25, 0.18, 'sine', 0.09, 0);
+      playTone(659.25, 0.18, 'sine', 0.09, 0.1);
+      playTone(783.99, 0.28, 'triangle', 0.1, 0.2);
+    }
+
+    function playAlertSfx() {
+      playTone(330, 0.2, 'sawtooth', 0.06, 0);
+      playTone(261.63, 0.3, 'sawtooth', 0.06, 0.16);
+    }
+
+    const MELODY_NOTES = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 587.33, 523.25, 440.00, 349.23];
+
+    function toggleMusic() {
+      musicOn = !musicOn;
+      const btn1 = document.getElementById('musicToggleBtn');
+      const btn2 = document.getElementById('splashMusicBtn');
+      if (btn1) btn1.textContent = musicOn ? '🎵 ON' : '🎵 OFF';
+      if (btn2) btn2.textContent = musicOn ? '🎵 Theme Music: ON' : '🎵 Theme Music: OFF';
+
+      if (musicOn) {
+        ensureAudio();
+        if (musicTimer) clearInterval(musicTimer);
+        musicTimer = setInterval(() => {
+          if (!musicOn) return;
+          const freq = MELODY_NOTES[noteStep % MELODY_NOTES.length];
+          playTone(freq, 0.65, 'sine', 0.045, 0);
+          if (noteStep % 4 === 0) playTone(freq / 2, 1.2, 'triangle', 0.03, 0);
+          noteStep++;
+        }, 520);
+      } else if (musicTimer) {
+        clearInterval(musicTimer);
+      }
+    }
+
+    // ==================== DATABASE & USER ACCOUNTS ====================
+    const DB_KEY = 'mankind_sim_womb_v1';
+    let accounts = JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+    let currentUser = null;
+    let activePodId = null;
+    let simSpeed = 1;
+
+    function saveAccounts() {
+      localStorage.setItem(DB_KEY, JSON.stringify(accounts));
+    }
+
+    function renderSavedAccounts() {
+      const box = document.getElementById('savedAccountsBox');
+      const list = document.getElementById('savedAccountsList');
+      const keys = Object.keys(accounts);
+      if (!keys.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      list.innerHTML = keys.map(name => `
+        <button type="button" onclick="playClickSfx(); loginUser('${name.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between rounded-xl border border-slate-700 bg-panel px-4 py-2.5 text-left text-xs hover:border-amber-400 transition">
+          <span class="font-bold text-white">${name} <span class="text-slate-400 font-normal">(${accounts[name].trait})</span></span>
+          <span class="font-mono text-amber-300 font-bold">◈ ${accounts[name].credits}</span>
+        </button>
+      `).join('');
+    }
+
+    function registerUser() {
+      const name = document.getElementById('regNameInput').value.trim();
+      const pin = document.getElementById('regPinInput').value.trim();
+      if (!name) { alert('Please enter your name.'); return; }
+      if (accounts[name]) { loginUser(name); return; }
+
+      accounts[name] = {
+        name,
+        pin: pin || '0000',
+        gender: document.getElementById('userGender').value,
+        trait: document.getElementById('userTrait').value,
+        skinTone: document.getElementById('userSkin').value,
+        outfitColor: document.getElementById('userOutfit').value,
+        credits: 1000,
+        energy: 100,
+        skillLevel: 1,
+        inventory: { formula: 2, meal: 1, water: 3, outfit: 1, toy: 1, medkit: 1 },
+        pods: [],
+        archive: [],
+        partner: null
+      };
+      saveAccounts();
+      playSuccessSfx();
+      if (!musicOn) toggleMusic();
+      enterWorld(name);
+    }
+
+    function loginUser(name) {
+      const acc = accounts[name];
+      if (!acc) return;
+      if (acc.pin && acc.pin !== '0000') {
+        const entered = prompt(`Enter 4-digit PIN for ${name}:`);
+        if (entered !== acc.pin) { playAlertSfx(); alert('Incorrect PIN.'); return; }
+      }
+      playSuccessSfx();
+      if (!musicOn) toggleMusic();
+      enterWorld(name);
+    }
+
+    function enterWorld(name) {
+      currentUser = accounts[name];
+      document.getElementById('authScreen').classList.add('hidden');
+      if (currentUser.pods.length > 0) activePodId = currentUser.pods[0].id;
+      refreshAllUI();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      renderSavedAccounts();
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    function switchView(viewName) {
+      ['nursery', 'creator', 'work', 'market'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) {
+          navBtn.classList.remove('text-amber-300');
+          navBtn.classList.add('text-slate-400');
+        }
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${viewName}`);
+      if (activeNav) {
+        activeNav.classList.remove('text-slate-400');
+        activeNav.classList.add('text-amber-300');
+      }
+    }
+
+    function toggleSimSpeed() {
+      simSpeed = simSpeed === 1 ? 2 : (simSpeed === 2 ? 0 : 1);
+      document.getElementById('simSpeedBtn').textContent = simSpeed === 0 ? '⏸ PAUSED' : `${simSpeed}x DAY/S`;
+    }
+
+    // ==================== DUAL-AVATAR SANCTUARY RENDERER ====================
+    function getLifeStage(ageDays) {
+      if (ageDays <= 30) return { label: 'NEWBORN', scale: 0.52 };
+      if (ageDays <= 365) return { label: 'INFANT', scale: 0.64 };
+      if (ageDays <= 2500) return { label: 'CHILD', scale: 0.78 };
+      if (ageDays <= 5500) return { label: 'TEEN', scale: 0.90 };
+      return { label: 'ADULT', scale: 1.0 };
+    }
+
+    function buildHumanFigureSVG(opts) {
+      const { xOffset, scale, skin, eyes, hair, hairStyle, outfit, isSad, specialBody, specialHead } = opts;
+      const mouth = isSad ? 'M 92 98 Q 100 91 108 98' : 'M 91 93 Q 100 102 109 93';
+
+      let legsSVG = `
+        <rect x="82" y="166" width="13" height="52" rx="6" fill="${skin}" />
+        <rect x="105" y="166" width="13" height="52" rx="6" fill="${skin}" />
+      `;
+      if (specialBody === 'Bow-Leg') {
+        legsSVG = `
+          <path d="M 88 166 Q 72 192 86 218" fill="none" stroke="${skin}" stroke-width="13" stroke-linecap="round" />
+          <path d="M 112 166 Q 128 192 114 218" fill="none" stroke="${skin}" stroke-width="13" stroke-linecap="round" />
+        `;
+      } else if (specialBody === 'K-Leg (Knock-Knee)') {
+        legsSVG = `
+          <path d="M 86 166 Q 98 192 80 218" fill="none" stroke="${skin}" stroke-width="13" stroke-linecap="round" />
+          <path d="M 114 166 Q 102 192 120 218" fill="none" stroke="${skin}" stroke-width="13" stroke-linecap="round" />
+        `;
+      } else if (specialBody === 'Cyber-Bionic Legs') {
+        legsSVG = `
+          <rect x="82" y="166" width="13" height="52" rx="4" fill="#38bdf8" />
+          <rect x="105" y="166" width="13" height="52" rx="4" fill="#38bdf8" />
+        `;
+      }
+
+      const hairSVG = hairStyle === 'afro'
+        ? `<circle cx="100" cy="64" r="34" fill="${hair}" />`
+        : hairStyle === 'long'
+        ? `<rect x="70" y="52" width="60" height="68" rx="26" fill="${hair}" />`
+        : hairStyle === 'braids'
+        ? `<circle cx="100" cy="62" r="30" fill="${hair}" /><rect x="68" y="68" width="9" height="48" rx="4" fill="${hair}" /><rect x="123" y="68" width="9" height="48" rx="4" fill="${hair}" />`
+        : `<path d="M 72 68 Q 100 34 128 68 Z" fill="${hair}" />`;
+
+      const singleHead = (dx, dy, sc = 1) => `
+        <g transform="translate(${dx}, ${dy}) scale(${sc})">
+          ${hairSVG}
+          <ellipse cx="100" cy="74" rx="26" ry="30" fill="${skin}" />
+          <g class="human-blink">
+            <circle cx="90" cy="72" r="3.4" fill="${eyes}" />
+            <circle cx="110" cy="72" r="3.4" fill="${eyes}" />
+            <circle cx="91" cy="71" r="1.1" fill="#ffffff" />
+            <circle cx="111" cy="71" r="1.1" fill="#ffffff" />
+          </g>
+          <path d="M 100 75 L 98 84 L 103 84" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="2" stroke-linecap="round" />
+          <path d="${mouth}" fill="none" stroke="#3f1d1d" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+      `;
+
+      const headMarkup = specialHead === 'Dual-Head (Two Heads)'
+        ? singleHead(-18, 6, 0.82) + singleHead(18, 6, 0.82)
+        : singleHead(0, 0, 1);
+
+      return `
+        <g transform="translate(${xOffset}, 222) scale(${scale}) translate(-100, -222)" class="human-breathe">
+          ${legsSVG}
+          <rect x="79" y="212" width="18" height="10" rx="5" fill="#1e293b" />
+          <rect x="103" y="212" width="18" height="10" rx="5" fill="#1e293b" />
+          <rect x="57" y="114" width="12" height="54" rx="6" fill="${skin}" />
+          <rect x="131" y="114" width="12" height="54" rx="6" fill="${skin}" />
+          <rect x="70" y="110" width="60" height="64" rx="18" fill="${outfit}" />
+          <rect x="92" y="96" width="16" height="18" rx="6" fill="${skin}" />
+          ${headMarkup}
+        </g>
+      `;
+    }
+
+    function renderDualSanctuarySVG(pod) {
+      const stage = getLifeStage(pod.ageDays);
+      const isSad = pod.health < 45 || pod.hunger < 30;
+      const userSVG = buildHumanFigureSVG({
+        xOffset: 82,
+        scale: 0.96,
+        skin: currentUser.skinTone,
+        eyes: '#0f172a',
+        hair: '#111827',
+        hairStyle: 'short',
+        outfit: currentUser.outfitColor,
+        isSad: false,
+        specialBody: 'Standard',
+        specialHead: 'Standard'
+      });
+      const babySVG = buildHumanFigureSVG({
+        xOffset: 215,
+        scale: stage.scale,
+        skin: pod.skinTone,
+        eyes: pod.eyeColor,
+        hair: pod.hairColor,
+        hairStyle: pod.hairStyle,
+        outfit: pod.outfitColor,
+        isSad,
+        specialBody: pod.specialBody || 'Standard',
+        specialHead: pod.specialHead || 'Standard'
+      });
+
+      return `
+        <svg viewBox="0 0 300 245" class="h-full w-full">
+          <ellipse cx="82" cy="226" rx="44" ry="8" fill="rgba(251,191,36,0.18)" />
+          <ellipse cx="215" cy="226" rx="46" ry="9" fill="rgba(34,211,238,0.24)" class="aura-pulse" />
+          <text x="82" y="240" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">YOU (${currentUser.name})</text>
+          <text x="215" y="240" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">${pod.name.toUpperCase()}</text>
+          ${userSVG}
+          ${babySVG}
+        </svg>
+      `;
+    }
+
+    function refreshAllUI() {
+      if (!currentUser) return;
+      document.getElementById('hudCredits').textContent = currentUser.credits;
+      const tabsEl = document.getElementById('podTabsContainer');
+      tabsEl.innerHTML = currentUser.pods.map(p => `
+        <button type="button" onclick="playClickSfx(); selectPod('${p.id}')" class="shrink-0 rounded-xl px-3.5 py-2 font-mono text-xs font-bold transition ${p.id === activePodId ? 'bg-amber-400 text-slate-950' : 'border border-slate-700 bg-panel text-slate-300'}">
+          ${p.name} (Day ${Math.floor(p.ageDays)})
+        </button>
+      `).join('');
+
+      const pod = currentUser.pods.find(p => p.id === activePodId);
+      if (!pod) {
+        document.getElementById('emptyNurseryCard').classList.remove('hidden');
+        document.getElementById('activePodStage').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('emptyNurseryCard').classList.add('hidden');
+      document.getElementById('activePodStage').classList.remove('hidden');
+      const stage = getLifeStage(pod.ageDays);
+      document.getElementById('podStageBadge').textContent = `${stage.label} • DAY ${Math.floor(pod.ageDays)}`;
+      document.getElementById('podHeightBadge').textContent = `${pod.heightCm.toFixed(1)} cm`;
+      document.getElementById('podNameDisplay').textContent = pod.name;
+      document.getElementById('podTraitsDisplay').textContent = `${pod.heritage} • ${pod.gender} • ${pod.personality} • ${pod.languageName} (${pod.accent})`;
+      document.getElementById('dualHabitatCanvas').innerHTML = renderDualSanctuarySVG(pod);
+      if (typeof renderCareControls === 'function') renderCareControls(pod);
+    }
+
+    function selectPod(id) {
+      activePodId = id;
+      refreshAllUI();
+    }
+
+    // PART_2_WOMB_CREATOR_PLACEHOLDER
+    // PART_3_VOICE_CARE_AND_WORK_PLACEHOLDER
+    // PART_4_MARKET_AND_SOCIAL_PLACEHOLDER
+
+    document.addEventListener('DOMContentLoaded', renderSavedAccounts);
+  </script>
+</body>
+</html>
